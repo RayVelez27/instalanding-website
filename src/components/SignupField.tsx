@@ -3,8 +3,8 @@ import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { useSubscribe } from "@/hooks/useSubscribe";
 import { track } from "@/lib/track";
 
-/** Inline "notify me about new components" signup, sized for the sidebar or the mobile menu. */
-const SignupField = ({ variant = "sidebar" }: { variant?: "sidebar" | "overlay" }) => {
+/** Inline "notify me about new components" signup, sized for the sidebar, the mobile menu, or HOME's dark band (`band`). */
+const SignupField = ({ variant = "sidebar" }: { variant?: "sidebar" | "overlay" | "band" }) => {
   const [email, setEmail] = useState("");
   const { status, error, subscribe, reset } = useSubscribe();
   const inputId = useId();
@@ -16,7 +16,7 @@ const SignupField = ({ variant = "sidebar" }: { variant?: "sidebar" | "overlay" 
     if (status === "loading") return;
     if (await subscribe(email)) {
       setEmail("");
-      track("newsletter_signup", { from: variant === "overlay" ? "menu" : "sidebar" });
+      track("newsletter_signup", { from: variant === "overlay" ? "menu" : variant === "band" ? "home_band" : "sidebar" });
     }
   };
 

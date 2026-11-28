@@ -8,6 +8,7 @@ import HomeHero from "@/components/HomeHero";
 import HomeFeature from "@/components/HomeFeature";
 import HomeRow from "@/components/HomeRow";
 import HomeAgents from "@/components/HomeAgents";
+import SiteFooter from "@/components/SiteFooter";
 import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 
@@ -16,7 +17,7 @@ import { useSeo } from "@/hooks/useSeo";
  * agent a design."): describe a page and the best match shows beside it, live,
  * ready to copy for an agent or download (HomeHero); "This week", one big
  * pick and two beside it; then one row per layer (pages, systems, motion,
- * products, videos, icons), numbered, four big cards in view that slide
+ * products, videos, icons), four big cards in view that slide
  * sideways, dealt at random per visit; the "Built for agents" band; and the
  * wordmark. Phones get the same story stacked, and the rows become swipe rows
  * with the next card peeking in.
@@ -47,6 +48,42 @@ const Home = () => {
   });
   const { msg, say } = useToast();
 
+  // The hero has its own search (Find a design), so the top bar's search waits until it has
+  // scrolled out from under the sticky bar, and steps aside again the moment it comes back
+  const [askInView, setAskInView] = useState(true);
+  useEffect(() => {
+    const ask = document.querySelector(".hh-ask");
+    const bar = document.querySelector<HTMLElement>(".home > .home-top");
+    if (!ask) return;
+    let io: IntersectionObserver | undefined;
+    const watch = () => {
+      io?.disconnect();
+      // Only a sticky bar covers the page; on phones it scrolls away with it
+      const cover = bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0;
+      io = new IntersectionObserver(([e]) => setAskInView(e.isIntersecting), { rootMargin: `-${cover}px 0px 0px 0px` });
+      io.observe(ask);
+    };
+    watch();
+    window.addEventListener("resize", watch);
+    return () => {
+      io?.disconnect();
+      window.removeEventListener("resize", watch);
+    };
+  }, []);
+
+  // ⌘K while the bar's search is hidden: the hero's box takes it
+  useEffect(() => {
+    if (!askInView) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        document.querySelector<HTMLInputElement>(".hh-ask input")?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [askInView]);
+
   // Sections fade up as they arrive (on desktop; phones show the whole page at once)
   useEffect(() => {
     const els = document.querySelectorAll(".home-reveal");
@@ -73,7 +110,7 @@ const Home = () => {
   return (
     <div className="app-layout">
       <Sidebar />
-      <main className="home">
+      <main className={`home${askInView ? " is-ask-in-view" : ""}`}>
         <SiteTopBar />
 
         <HomeHero />
@@ -81,7 +118,6 @@ const Home = () => {
 
         <HomeFeature />
         <HomeRow
-          n="01"
           id="pages"
           title="Landing pages"
           sub="Production-ready pages, one file each, with the prompt that builds them."
@@ -91,7 +127,6 @@ const Home = () => {
           onCopied={say}
         />
         <HomeRow
-          n="02"
           id="systems"
           title="Design systems"
           sub="Tokens and working components, extracted from real pages."
@@ -101,7 +136,6 @@ const Home = () => {
           onCopied={say}
         />
         <HomeRow
-          n="03"
           id="motion"
           title="Motion studies"
           sub="One movement per study, running live, taken apart in the lab."
@@ -111,7 +145,6 @@ const Home = () => {
           onCopied={say}
         />
         <HomeRow
-          n="04"
           id="products"
           title="Products"
           sub="Concepts you can operate. Every control works."
@@ -121,7 +154,6 @@ const Home = () => {
           onCopied={say}
         />
         <HomeRow
-          n="05"
           id="videos"
           title="Videos"
           sub="Rendered live in your browser, in one HTML file."
@@ -131,7 +163,6 @@ const Home = () => {
           onCopied={say}
         />
         <HomeRow
-          n="06"
           id="icons"
           title="Icons"
           sub="Animated icon sets. Every icon its own file, or copy the whole set."
@@ -141,11 +172,15 @@ const Home = () => {
           onCopied={say}
         />
 
-        <HomeAgents onCopied={say} />
+        <HomeAgents />
 
-        <p className="home-wordmark" aria-hidden="true">
-          1NSTALANDING.AI
-        </p>
+        {/* The end of the page: a white panel tucked under the band, the wordmark and the footer row */}
+        <div className="hx-end">
+          <p className="hx-wordmark" aria-hidden="true">
+            1NSTALANDING.AI
+          </p>
+          <SiteFooter />
+        </div>
       </main>
       <div
         className={`home-toast${msg ? " is-on" : ""}`}

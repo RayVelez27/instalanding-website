@@ -6,6 +6,7 @@ import SystemModal from "@/components/SystemModal";
 import SiteTopBar from "@/components/SiteTopBar";
 import RouteBanner from "@/components/RouteBanner";
 import { AgentPanel } from "@/components/AgentMode";
+import { useOverlayNav } from "@/hooks/useOverlayNav";
 import { useAgentDark } from "@/hooks/useAgentDark";
 import FilterRow from "@/components/FilterRow";
 import ViewToggle from "@/components/ViewToggle";
@@ -61,9 +62,10 @@ let dealt: SystemEntry[] | null = null;
 const order = () => (dealt ??= interleaveByTheme(systems));
 
 
-const Systems = () => {
+const Systems = ({ overlay }: { overlay?: boolean }) => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const { close, go } = useOverlayNav(overlay, "/systems");
   const open = getSystemBySlug(slug);
   useAgentDark();
   const [filter, setFilter] = useState("all");
@@ -82,6 +84,22 @@ const Systems = () => {
   });
 
   if (slug && !open) return <Navigate to="/systems" replace />;
+
+  const dialogs = (
+    <>
+      {open && (
+        <SystemModal
+          system={open}
+          onClose={() => close()}
+          prev={order()[order().indexOf(open) - 1] ?? null}
+          next={order()[order().indexOf(open) + 1] ?? null}
+          onGo={(s) => go(`/systems/${s}`)}
+        />
+      )}
+    </>
+  );
+  // Opened over another page (HOME's hero): the dialog alone, that page stays underneath
+  if (overlay) return dialogs;
 
   return (
     <div className="app-layout">
@@ -126,15 +144,7 @@ const Systems = () => {
           </p>
         </div>
       </main>
-      {open && (
-        <SystemModal
-          system={open}
-          onClose={() => navigate("/systems")}
-          prev={order()[order().indexOf(open) - 1] ?? null}
-          next={order()[order().indexOf(open) + 1] ?? null}
-          onGo={(s) => navigate(`/systems/${s}`, { replace: true })}
-        />
-      )}
+      {dialogs}
     </div>
   );
 };

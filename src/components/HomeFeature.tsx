@@ -28,7 +28,7 @@ const Tile = ({ it, big }: { it: Item; big?: boolean }) => {
   return (
     <Link
       to={it.to}
-      state={it.kind === "page" ? { backgroundLocation: location } : undefined}
+      state={{ backgroundLocation: location }}
       className={`hx-tile${big ? " is-big" : ""}`}
       onClick={() => track("home_pick_open", { kind: it.kind, slug: it.to.split("/").pop() ?? "" })}
       aria-label={`${badge === "PLAY" ? "Watch" : badge === "TRY IT" ? "Try" : "Open"} ${it.title}`}

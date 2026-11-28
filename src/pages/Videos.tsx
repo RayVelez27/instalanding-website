@@ -12,6 +12,7 @@ import { videos, getVideoBySlug, type VideoEntry } from "@/data/videos";
 import { asPage, fileSize as size, readableSource as readable } from "@/lib/bigDemo";
 import { loadDemoSource } from "@/lib/demoSource";
 import { useCopyCode } from "@/lib/useCopyCode";
+import { useOverlayNav } from "@/hooks/useOverlayNav";
 import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
@@ -367,9 +368,10 @@ const VideoTile = ({ entry }: { entry: VideoEntry }) => (
   />
 );
 
-const Videos = () => {
+const Videos = ({ overlay }: { overlay?: boolean }) => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const { close, go } = useOverlayNav(overlay, "/videos");
   const open = getVideoBySlug(slug);
   const compact = useIsCompact();
   useAgentDark();
@@ -385,6 +387,23 @@ const Videos = () => {
   });
 
   if (slug && !open) return <Navigate to="/videos" replace />;
+
+  const dialogs = (
+    <>
+      {open && compact && (
+        <VideoSheet entry={open} onClose={() => close()} onGo={(s) => go(`/videos/${s}`)} />
+      )}
+      {open && !compact && (
+        <VideoModal
+          entry={open}
+          onClose={() => close()}
+          onGo={(s) => go(`/videos/${s}`)}
+        />
+      )}
+    </>
+  );
+  // Opened over another page (HOME's hero): the dialog alone, that page stays underneath
+  if (overlay) return dialogs;
 
   return (
     <div className="app-layout">
@@ -410,16 +429,7 @@ const Videos = () => {
           </p>
         </div>
       </main>
-      {open && compact && (
-        <VideoSheet entry={open} onClose={() => navigate("/videos")} onGo={(s) => navigate(`/videos/${s}`, { replace: true })} />
-      )}
-      {open && !compact && (
-        <VideoModal
-          entry={open}
-          onClose={() => navigate("/videos")}
-          onGo={(s) => navigate(`/videos/${s}`, { replace: true })}
-        />
-      )}
+      {dialogs}
     </div>
   );
 };

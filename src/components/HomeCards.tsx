@@ -8,8 +8,8 @@ import type { Item } from "@/lib/libraryItems";
 /* ── a card: the shared library card, fed from an item ── */
 export const Card = ({ item, onCopied }: { item: Item; onCopied: (m: string) => void }) => {
   const location = useLocation();
-  // Pages open as the dialog over home on desktop, like the feed does
-  const state = item.kind === "page" ? { backgroundLocation: location } : undefined;
+  // Every kind opens as its dialog over HOME (its sheet on phones), not on its own section page
+  const state = { backgroundLocation: location };
   return (
     <LibraryCard
       kind={item.kind}

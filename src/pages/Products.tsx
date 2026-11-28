@@ -12,6 +12,7 @@ import { products, getProductBySlug, type ProductEntry } from "@/data/products";
 import { asPage, fileSize, readableSource } from "@/lib/bigDemo";
 import { loadDemoSource } from "@/lib/demoSource";
 import { useCopyCode } from "@/lib/useCopyCode";
+import { useOverlayNav } from "@/hooks/useOverlayNav";
 import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
@@ -375,9 +376,10 @@ const ProductTile = ({ entry }: { entry: ProductEntry }) => (
   />
 );
 
-const Products = () => {
+const Products = ({ overlay }: { overlay?: boolean }) => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const { close, go } = useOverlayNav(overlay, "/products");
   const open = getProductBySlug(slug);
   const compact = useIsCompact();
   useAgentDark();
@@ -393,6 +395,27 @@ const Products = () => {
   });
 
   if (slug && !open) return <Navigate to="/products" replace />;
+
+  const dialogs = (
+    <>
+      {open && compact && (
+        <ProductSheet
+          entry={open}
+          onClose={() => close()}
+          onGo={(s) => go(`/products/${s}`)}
+        />
+      )}
+      {open && !compact && (
+        <ProductModal
+          entry={open}
+          onClose={() => close()}
+          onGo={(s) => go(`/products/${s}`)}
+        />
+      )}
+    </>
+  );
+  // Opened over another page (HOME's hero): the dialog alone, that page stays underneath
+  if (overlay) return dialogs;
 
   return (
     <div className="app-layout">
@@ -418,20 +441,7 @@ const Products = () => {
           </p>
         </div>
       </main>
-      {open && compact && (
-        <ProductSheet
-          entry={open}
-          onClose={() => navigate("/products")}
-          onGo={(s) => navigate(`/products/${s}`, { replace: true })}
-        />
-      )}
-      {open && !compact && (
-        <ProductModal
-          entry={open}
-          onClose={() => navigate("/products")}
-          onGo={(s) => navigate(`/products/${s}`, { replace: true })}
-        />
-      )}
+      {dialogs}
     </div>
   );
 };

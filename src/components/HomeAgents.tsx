@@ -1,125 +1,115 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { Check, Copy } from "lucide-react";
-import { AGENTS, agentPrompt, itemSource } from "@/lib/openWith";
+import { useCallback, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowRight, Check } from "lucide-react";
 import { PAGES } from "@/lib/libraryItems";
-import { copyText } from "@/lib/copyText";
-import { track } from "@/lib/track";
+import HtmlTypewriter from "@/components/HtmlTypewriter";
+import WorksWith from "@/components/WorksWith";
+import SignupField from "@/components/SignupField";
 
 /**
- * HOME's "Built for agents" band: shows an agent using a file instead of
- * claiming it. On the left the promise and Open with buttons (a real prompt
- * for one page, the same links the item sheet uses); on the right a terminal
- * that plays the exchange once when it scrolls into view.
+ * HOME's "Built for agents" band, at the foot of the page: "Hand it to your
+ * agent." On the left the promise, the agents it works with (as on the hero)
+ * and the New drops email signup (the sidebar's, in the band's style); on the right a
+ * terminal where the agent writes the page: the prompt, then index.html
+ * streaming in line by line (syntax-coloured, following the line being
+ * written) under a progress bar, then "index.html ready", and again.
  */
 const DEMO = PAGES.find((p) => p.slug === "kairo-ai-time-assistant-page") ?? PAGES[0];
 const TITLE = DEMO.title.replace(/ Landing Page$| Page$/, "");
-const PROMPT = agentPrompt("page", DEMO.slug, TITLE);
-const SRC = itemSource("page", DEMO.slug).replace(/^https:\/\//, "");
+const BRAND = TITLE.split(" ")[0];
 
-const LINES: { who: "you" | "agent"; text: string; src?: boolean }[] = [
-  { who: "you", text: `build me a landing page like ${TITLE.split(" ")[0].toLowerCase()}, for my app` },
-  { who: "agent", text: `reading ${SRC}`, src: true },
-  { who: "agent", text: "1 file, no dependencies · keeping the design, swapping in your brand…" },
-  { who: "agent", text: "done: index.html, ready to ship" },
-];
-const SHOWN_AGENTS = AGENTS.filter((a) => a.link).slice(0, 4);
+const ASK = `build a landing page like ${BRAND} for my app`;
 
-const HomeAgents = ({ onCopied }: { onCopied: (m: string) => void }) => {
-  const box = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(0);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(LINES.length);
-      return;
+/* What the agent writes: the top of a single-file page in the demo's brand */
+const FILE = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>${BRAND} · Your time, handled</title>
+  <style>
+    :root { --ink: #0b0b0f; --flame: #ff8d5c; }
+    .hero h1 {
+      font: 600 clamp(56px, 9vw, 128px)/.9 "Inter Tight";
+      animation: rise .8s ease-in-out both;
     }
-    let t: number | undefined;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const step = (n: number) => {
-        setShown(n);
-        if (n < LINES.length) t = window.setTimeout(() => step(n + 1), n === 0 ? 300 : 750);
-      };
-      step(1);
-    }, { threshold: 0.4 });
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(t);
-    };
-  }, []);
+    .btn { background: var(--flame); color: var(--ink); }
+  </style>
+</head>
+<body>
+  <section class="hero" data-section="hero">
+    <h1>Meet ${BRAND}</h1>
+    <p>Your calendar, handled while you sleep.</p>
+    <a class="btn" href="#start">Start free</a>
+  </section>
+  <script>
+    document.querySelector(".btn")
+      .addEventListener("click", () => start());
+  </script>
+</body>
+</html>`;
+const FILE_LINES = FILE.split("\n").length;
+
+const HomeAgents = () => {
+  const location = useLocation();
+  const [progress, setProgress] = useState(0);
+  const onProgress = useCallback((p: number) => setProgress(p), []);
+  const done = progress >= 1;
 
   return (
     <section className="hx-agents home-reveal" aria-labelledby="hx-agents-t">
       <div className="hx-agents-l">
-        <p className="hx-kicker">BUILT FOR AGENTS</p>
         <h2 id="hx-agents-t">
-          Your agent already knows{" "}
+          Hand it to{" "}
           <br />
-          what to do with it.
+          your agent.
         </h2>
-        <p className="hx-agents-copy">
-          Every item has a plain-text brief at a stable URL and the one-shot prompt that builds it. Hand it to your agent, swap
-          the brand, ship it in one pass.
-        </p>
-        <div className="hx-agents-open" role="group" aria-label={`Open ${TITLE} with your agent`}>
-          {SHOWN_AGENTS.map((a) => (
-            <a
-              key={a.id}
-              href={a.link!(PROMPT)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hx-agent"
-              onClick={() => track("open_with", { agent: a.id, kind: "page", slug: DEMO.slug, from: "home" })}
-            >
-              <i style={{ background: a.bg }} aria-hidden="true">
-                {a.mark}
-              </i>
-              {a.name}
-            </a>
-          ))}
-          <button
-            type="button"
-            className="hx-agent hx-agent--copy"
-            onClick={async () => {
-              await copyText(PROMPT);
-              setCopied(true);
-              onCopied("PROMPT COPIED");
-              track("open_with", { agent: "copy", kind: "page", slug: DEMO.slug, from: "home" });
-              window.setTimeout(() => setCopied(false), 1600);
-            }}
-          >
-            {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-            {copied ? "Copied" : "Copy the prompt"}
-          </button>
+        <p className="hx-agents-copy">Every design comes with a plain-text brief and the prompt that builds it.</p>
+        <WorksWith className="hx-works" />
+        <div className="hx-signup">
+          <SignupField variant="band" />
         </div>
       </div>
       <div className="hx-agents-r">
-        <div className="hx-term" ref={box} aria-label="An agent building a page from InstaLanding.ai" role="img">
+        <div className="hx-term">
           <div className="hx-term-bar" aria-hidden="true">
             <i />
             <i />
             <i />
             <span>agent · ~/my-app</span>
           </div>
-          <div className="hx-term-body" aria-hidden="true">
-            {LINES.slice(0, shown).map((l, i) => (
-              <p key={i} className={`is-${l.who}`}>
-                <b>{l.who} ›</b> {l.src ? <>reading <em>{SRC}</em></> : l.text}
-              </p>
-            ))}
-            {shown < LINES.length && <span className="hx-term-cursor" />}
+          <div className="hx-term-cmd">
+            <b aria-hidden="true">›</b> {ASK}
+          </div>
+          <HtmlTypewriter
+            snippet={FILE}
+            className="hc hx-term-code"
+            follow
+            onProgress={onProgress}
+            label={`The agent writing ${BRAND}'s index.html, one file, line by line`}
+          />
+          <div className={`hx-term-status${done ? " is-done" : ""}`} aria-live="polite">
+            {done ? (
+              <>
+                <Check size={16} aria-hidden="true" /> index.html ready <span>· {FILE_LINES} lines · 1 file</span>
+              </>
+            ) : (
+              <>
+                <span className="hx-term-spin" aria-hidden="true" />
+                writing index.html
+                <span className="hx-term-bar-track" aria-hidden="true">
+                  <i style={{ transform: `scaleX(${progress})` }} />
+                </span>
+                <span className="hx-term-pct">{Math.round(progress * 100)}%</span>
+              </>
+            )}
           </div>
           <div className="hx-term-foot">
             <span>
               <i aria-hidden="true" /> ONE FILE · NO DEPENDENCIES
             </span>
-            <Link to={`/prompt/${DEMO.slug}`}>{TITLE} →</Link>
+            <Link to={`/prompt/${DEMO.slug}`} state={{ backgroundLocation: location }}>
+              {BRAND} template <ArrowRight size={15} aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>

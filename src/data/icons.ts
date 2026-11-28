@@ -44,6 +44,34 @@ const set = (slug: string, ids: [string, string][]) =>
 
 export const iconSets: IconSetEntry[] = [
   {
+    slug: "textured-mask-icons",
+    title: "Textured Mask Icons",
+    description:
+      "Nine glossy icons cut from inline SVG masks over pure-CSS materials (a blue whirl cloud, a wooden apple, a brushed-metal robot, a velvet heart, a gold bell, a paper envelope, a lunar moon, a steel lock and a metal battery) that tilt toward the pointer, reveal a hidden detail on hover and loop it while you hold them down",
+    added: "Nov 27, 2026",
+    kind: "Textured masks",
+    tech: "HTML + CSS masks · inline SVG · a few lines of JavaScript for the tilt",
+    tags: ["css masks", "svg", "textures", "hover", "press", "3d tilt", "animated", "app icons"],
+    interaction:
+      "Hover an icon and it rises, tilts toward the pointer and catches a moving highlight while its hidden detail slides in: the cloud's upload arrow, the apple's sparkle, the robot's antenna, the heart's pulse line, the bell's clapper, the mail's notification dot, the moon's crescent shadow, the lock's open shackle and the battery's bolt. Hold it down and it loops: the arrow keeps lifting, the rainbow scrolls through the apple, the robot shakes, the heart beats, the bell rings, the dot bounces, the moon eclipses, the shackle rattles and the battery charges.",
+    single:
+      "with its masks and textures as CSS variables on :root and the tilt in a short script: size it with zoom on .tile, and keep the light page background, which the shadows and gloss are tuned for.",
+    credits: ["Hand-drawn inline SVG masks and CSS gradient textures; no fonts, images or libraries."],
+    demo: "/icon-sets/textured-mask-icons/index.html",
+    thumbnail: "/icon-sets/textured-mask-icons.jpg",
+    icons: set("textured-mask-icons", [
+      ["cloud", "Cloud upload"],
+      ["apple", "Apple"],
+      ["robot", "Robot"],
+      ["heart", "Heart"],
+      ["bell", "Bell"],
+      ["mail", "Mail"],
+      ["moon", "Moon"],
+      ["lock", "Lock"],
+      ["battery", "Battery"],
+    ]),
+  },
+  {
     slug: "healthcare-buttons",
     title: "Healthcare Buttons",
     description:

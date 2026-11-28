@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 /**
  * A code window that types out a single-file landing page, beautified and
- * syntax-coloured, line by line, then holds and starts again. Only the visible
- * part is tokenised, so it is cheap; it pauses off screen and under reduced
- * motion shows the finished snippet.
+ * syntax-coloured, line by line, then holds and starts again. It pauses off
+ * screen and under reduced motion shows the finished snippet. `snippet` sets
+ * the code, `follow` keeps the line being typed in view (a short window over
+ * a long file), and `onProgress` hears how far along it is (0..1).
  */
 
 type Tok = { t: string; c?: string };
@@ -81,15 +82,27 @@ const tokenize = (line: string): Tok[] => {
   return out;
 };
 
-const LINES = SNIPPET.split("\n");
-const TOKENS = LINES.map(tokenize);
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const HtmlTypewriter = () => {
+const HtmlTypewriter = ({
+  snippet = SNIPPET,
+  className = "home-code-body hc",
+  follow = false,
+  onProgress,
+  label = "A single-file landing page, typed out",
+}: {
+  snippet?: string;
+  className?: string;
+  follow?: boolean;
+  onProgress?: (p: number) => void;
+  label?: string;
+}) => {
   const box = useRef<HTMLPreElement>(null);
+  const LINES = useMemo(() => snippet.split("\n"), [snippet]);
+  const TOKENS = useMemo(() => LINES.map(tokenize), [LINES]);
   // How many characters of the snippet are showing
-  const total = SNIPPET.length;
+  const total = snippet.length;
   const [n, setN] = useState(() => (reduced() ? total : 0));
 
   useEffect(() => {
@@ -105,7 +118,8 @@ const HtmlTypewriter = () => {
     const tick = (now: number) => {
       const dt = now - last;
       last = now;
-      since += dt;
+      // Only time on screen counts: hidden time would arrive as one big jump
+      since = visible && !document.hidden ? since + dt : 0;
       if (visible && !document.hidden && since >= 48) {
         const step = since;
         since = 0;
@@ -127,6 +141,15 @@ const HtmlTypewriter = () => {
       io.disconnect();
     };
   }, [total]);
+
+  useEffect(() => onProgress?.(total ? n / total : 1), [n, total, onProgress]);
+  // Keep the line being typed in view
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!follow || !el) return;
+    const cur = el.querySelector<HTMLElement>(".hc-line.is-current") ?? (el.lastElementChild as HTMLElement | null);
+    if (cur) el.scrollTop = Math.max(0, cur.offsetTop + cur.offsetHeight - el.clientHeight + 18);
+  }, [n, follow]);
 
   // Render whole lines up to n characters, the current line cut mid-token
   let left = n;
@@ -162,7 +185,7 @@ const HtmlTypewriter = () => {
   }
 
   return (
-    <pre className="home-code-body hc" ref={box} aria-label="A single-file landing page, typed out">
+    <pre className={className} ref={box} aria-label={label}>
       {rows}
     </pre>
   );

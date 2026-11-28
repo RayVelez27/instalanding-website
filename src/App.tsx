@@ -130,13 +130,20 @@ const AppRoutes = () => {
         <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
-      <SiteFooter />
+      {/* HOME ends with its own panel that holds the footer (pages/Home.tsx) */}
+      {(background ?? location).pathname !== "/" && <SiteFooter />}
       <PhoneTabBar />
 
       {background && (
         <Suspense fallback={null}>
           <Routes>
             <Route path="/prompt/:slug" element={<PromptModal />} />
+            {/* The other kinds open over the page too when asked (HOME's hero): just their dialog */}
+            <Route path="/motion/:slug" element={<Motion overlay />} />
+            <Route path="/systems/:slug" element={<Systems overlay />} />
+            <Route path="/videos/:slug" element={<Videos overlay />} />
+            <Route path="/products/:slug" element={<Products overlay />} />
+            <Route path="/icons/:slug" element={<Icons overlay />} />
           </Routes>
         </Suspense>
       )}

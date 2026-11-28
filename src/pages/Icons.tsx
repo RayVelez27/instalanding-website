@@ -13,6 +13,7 @@ import { loadDemoSource } from "@/lib/demoSource";
 import { copyText } from "@/lib/copyText";
 import { isRecent, shortDate } from "@/lib/sheetDates";
 import { useIsCompact } from "@/hooks/useIsCompact";
+import { useOverlayNav } from "@/hooks/useOverlayNav";
 import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
@@ -50,6 +51,24 @@ const IconTile = ({ icon, set, copied, onCopy }: { icon: IconEntry; set: IconSet
   const frame = useRef<HTMLIFrameElement>(null);
   const send = (type: string, e?: React.PointerEvent) => {
     const doc = frame.current?.contentDocument;
+    // CSS icons whose file marks its states: [data-il-hover] answers to .is-hover (and .is-active
+    // while pressed), and [data-il-pointer] gets the pointer moves (a tilt, a highlight that follows)
+    const marked = doc?.querySelectorAll("[data-il-hover]");
+    if (doc && marked?.length && frame.current) {
+      marked.forEach((el) => {
+        el.classList.toggle("is-hover", type !== "pointerleave");
+        if (type === "pointerdown") el.classList.add("is-active");
+        if (type === "pointerup" || type === "pointerleave") el.classList.remove("is-active");
+      });
+      const target = doc.querySelector("[data-il-pointer]");
+      const r = frame.current.getBoundingClientRect();
+      const view = frame.current.contentWindow;
+      const k = view && r.width ? view.innerWidth / r.width : 1; // the frame may be drawn smaller than its page
+      target?.dispatchEvent(
+        new PointerEvent(type, e ? { clientX: (e.clientX - r.left) * k, clientY: (e.clientY - r.top) * k, pointerType: e.pointerType, bubbles: true } : { bubbles: true }),
+      );
+      return;
+    }
     // CSS icons: a synthetic event can't set :hover, so the file also answers to .is-hover
     const css = doc?.querySelector(".icon");
     if (css && !doc?.querySelector("canvas")) {
@@ -213,9 +232,10 @@ const IconSetSheet = ({ set, onClose, onGo }: { set: IconSetEntry; onClose: () =
   );
 };
 
-const Icons = () => {
+const Icons = ({ overlay }: { overlay?: boolean }) => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const { close, go } = useOverlayNav(overlay, "/icons");
   const open = getIconSetBySlug(slug);
   const compact = useIsCompact();
   useAgentDark();
@@ -231,6 +251,15 @@ const Icons = () => {
   });
 
   if (slug && !open) return <Navigate to="/icons" replace />;
+
+  const dialogs = (
+    <>
+      {open && compact && <IconSetSheet set={open} onClose={() => close()} onGo={(s) => go(`/icons/${s}`)} />}
+      {open && !compact && <IconSetModal set={open} onClose={() => close()} />}
+    </>
+  );
+  // Opened over another page (HOME's hero): the dialog alone, that page stays underneath
+  if (overlay) return dialogs;
 
   return (
     <div className="app-layout">
@@ -264,8 +293,7 @@ const Icons = () => {
           </p>
         </div>
       </main>
-      {open && compact && <IconSetSheet set={open} onClose={() => navigate("/icons")} onGo={(s) => navigate(`/icons/${s}`, { replace: true })} />}
-      {open && !compact && <IconSetModal set={open} onClose={() => navigate("/icons")} />}
+      {dialogs}
     </div>
   );
 };

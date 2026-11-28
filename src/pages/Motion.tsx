@@ -16,6 +16,7 @@ import { AgentPanel } from "@/components/AgentMode";
 import { getMotionBySlug, motions, type MotionEntry } from "@/data/motion";
 import { shuffle } from "@/data/prompts";
 import { copyText } from "@/lib/copyText";
+import { useOverlayNav } from "@/hooks/useOverlayNav";
 import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
@@ -506,10 +507,11 @@ const MotionPage = ({ motion }: { motion: MotionEntry }) => (
   </div>
 );
 
-const Motion = () => {
+const Motion = ({ overlay }: { overlay?: boolean }) => {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   const navigate = useNavigate();
+  const { close, go } = useOverlayNav(overlay, "/motion");
   const compact = useIsCompact();
   const open = getMotionBySlug(slug);
   const fromList = Boolean((location.state as { fromList?: boolean } | null)?.fromList);
@@ -533,6 +535,17 @@ const Motion = () => {
   // A shared link or a refresh on desktop: the lab is the page. Phones and
   // tablets always get the list with the study's sheet over it.
   if (open && !fromList && !compact) return <MotionPage motion={open} />;
+
+  const dialogs = (
+    <>
+      {open && compact && (
+        <MotionSheet motion={open} list={order()} onClose={() => close()} onGo={(s) => go(`/motion/${s}`, { fromList: true })} />
+      )}
+      {open && !compact && <MotionModal motion={open} onClose={() => close()} />}
+    </>
+  );
+  // Opened over another page (HOME's hero): the dialog alone, that page stays underneath
+  if (overlay) return dialogs;
 
   return (
     <div className="app-layout">
@@ -577,10 +590,7 @@ const Motion = () => {
           </p>
         </div>
       </main>
-      {open && compact && (
-        <MotionSheet motion={open} list={order()} onClose={() => navigate("/motion")} onGo={(s) => navigate(`/motion/${s}`, { replace: true, state: { fromList: true } })} />
-      )}
-      {open && !compact && <MotionModal motion={open} onClose={() => navigate("/motion")} />}
+      {dialogs}
     </div>
   );
 };

@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Check, Copy, Search } from "lucide-react";
-import { ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS, type Item } from "@/lib/libraryItems";
+import { ArrowRight, Check, Copy, Search } from "lucide-react";
+import { EVERYTHING, ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS, type Item } from "@/lib/libraryItems";
+import { useLibrarySearch } from "@/hooks/useLibrarySearch";
+import SearchResults from "@/components/SearchResults";
+import WorksWith from "@/components/WorksWith";
 import { agentPrompt } from "@/lib/openWith";
 import { HERO_FONTS } from "@/data/heroFonts";
 import { HERO_ACCENTS } from "@/data/heroAccents";
@@ -30,8 +33,8 @@ import { track } from "@/lib/track";
  * the first time they are needed; the headline shrinks if a wide face would
  * overflow its column. The accent (the headline's last word, Find, the tabs,
  * Copy for agent) takes the match's own colour (data/heroAccents.ts), and the
- * last word changes per category, letter by letter: Taste, Moves, Style,
- * Flair, Tools, Icons.
+ * last word changes per category (Taste, Moves, Style, Flair, Tools, Icons),
+ * revealed with the rest of the next design when Next's loading beat ends.
  *
  * Next has a short loading beat: the next design's picture and fonts load
  * first (a line sweeps across the top, the picture dims under a shimmer, the
@@ -96,40 +99,6 @@ const matchAll = (q: string) =>
 const slugOf = (it: Item) => it.to.split("/").pop() ?? "";
 const LIME = "#e4ff3a";
 
-/**
- * The headline's last word. A new word rolls in letter by letter (each one
- * flips up out of a blur, a beat after the one before) while the old one
- * flips away above it; both share one grid cell, so the line never jumps.
- */
-const WordSwap = ({ word }: { word: string }) => {
-  const [shown, setShown] = useState({ cur: word, prev: null as string | null, n: 0 });
-  useEffect(() => {
-    setShown((s) => (s.cur === word ? s : { cur: word, prev: s.cur, n: s.n + 1 }));
-  }, [word]);
-  useEffect(() => {
-    if (!shown.prev) return;
-    const t = window.setTimeout(() => setShown((s) => ({ ...s, prev: null })), 1100);
-    return () => window.clearTimeout(t);
-  }, [shown.prev, shown.n]);
-  const letters = (w: string) =>
-    [...w].map((ch, i) => (
-      <span key={i} style={{ "--i": i } as CSSProperties}>
-        {ch}
-      </span>
-    ));
-  return (
-    <span className="hh-swap">
-      {shown.prev && (
-        <span key={`out-${shown.n}`} className="hh-swap-w is-out" aria-hidden="true">
-          {letters(shown.prev)}
-        </span>
-      )}
-      <span key={`in-${shown.n}`} className={`hh-swap-w${shown.n ? " is-in" : ""}`}>
-        {letters(shown.cur)}
-      </span>
-    </span>
-  );
-};
 
 const SITE_DISPLAY = "'Inter Tight', 'Inter', system-ui, sans-serif";
 const loaded = new Set<string>();
@@ -177,7 +146,10 @@ const htmlCache = new Map<string, string>();
 const HomeHero = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [q, setQ] = useState("");
+  // The box searches like the top bar (a dropdown of results across the library, arrows, Enter, Escape)
+  // while what's typed also drives the matched design beside it
+  const search = useLibrarySearch(EVERYTHING, undefined, true);
+  const q = search.q;
   const [typed, setTyped] = useState(""); // q, a beat after the last key
   const [cat, setCat] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -197,7 +169,8 @@ const HomeHero = () => {
   const match = matches[cat];
   const next = CATS[(cat + 1) % CATS.length];
   const slug = slugOf(match);
-  const state = kind === "page" ? { backgroundLocation: location } : undefined;
+  // Every kind opens as its dialog over HOME, not on its own section page
+  const state = { backgroundLocation: location };
 
   // Load the match's fonts, then fit the headline to its column
   const title = useRef<HTMLHeadingElement>(null);
@@ -287,15 +260,14 @@ const HomeHero = () => {
           <span>Give Your</span>
           <span>
             Agent{" "}
-            <em>
-              <WordSwap word={word} />
-            </em>
+            <em>{word}</em>
           </span>
         </h1>
         <p className="hh-sub">Find a design. Ship it as a single HTML file.</p>
         <form
           className="hh-ask"
           role="search"
+          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && search.setOpen(false)}
           onSubmit={(e) => {
             e.preventDefault();
             open();
@@ -304,8 +276,8 @@ const HomeHero = () => {
           <Search size={20} aria-hidden="true" />
           <input
             type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
+            {...search.inputProps}
+            aria-controls="hh-search-results"
             placeholder={PLACEHOLDER}
             aria-label="Describe what you want"
             aria-describedby="hh-match"
@@ -316,10 +288,19 @@ const HomeHero = () => {
             Find<span className="hh-go-more">&nbsp;a design</span>
             <ArrowRight size={18} aria-hidden="true" />
           </button>
+          {search.open && q && (
+            <SearchResults
+              id="hh-search-results"
+              className="hh-results"
+              q={q}
+              results={search.results}
+              active={search.active}
+              setActive={search.setActive}
+              pick={search.pick}
+            />
+          )}
         </form>
-        <Link to="/agents#agents-ways" className="hh-mcp">
-          Connect via MCP <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
+        <WorksWith />
       </div>
 
       <div className="hh-r">

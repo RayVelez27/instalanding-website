@@ -5,16 +5,15 @@ import { Card, MoreCard } from "@/components/HomeCards";
 import { moreCovers, variedOrder, type Item } from "@/lib/libraryItems";
 
 /**
- * A HOME section as one row: a numbered header (number, title and count, a
- * one-line promise, arrows and See all) over a row of big cards that slides
- * sideways: four in view on desktop, about 2.3 on tablets and 1.3 on phones,
+ * A HOME section as one row: a header (title and count, a one-line promise,
+ * arrows and See all) over a row of big cards that slides
+ * sideways: three and a half in view on desktop (the half says there's more), about 2.3 on tablets and 1.3 on phones,
  * so the next card always peeks in. Twelve items dealt at random per visit
  * (light and dark alternating), then a card into the whole collection.
  */
 const SHOWN = 12;
 
 const HomeRow = ({
-  n,
   id,
   title,
   sub,
@@ -23,8 +22,6 @@ const HomeRow = ({
   noun,
   onCopied,
 }: {
-  /** The section's number, "01" */
-  n: string;
   id: string;
   title: string;
   sub: string;
@@ -63,7 +60,6 @@ const HomeRow = ({
   return (
     <section className="hx-row home-reveal" aria-labelledby={`sec-${id}-t`} id={`sec-${id}`}>
       <div className="hx-head">
-        <span className="hx-head-n">{n}</span>
         <div className="hx-head-t">
           <h2 id={`sec-${id}-t`}>
             <Link to={all}>{title}</Link>
