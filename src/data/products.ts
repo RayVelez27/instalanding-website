@@ -33,6 +33,78 @@ export interface ProductEntry {
 
 export const products: ProductEntry[] = [
   {
+    slug: "bento-dashboard",
+    title: "Bento Motion Studio Dashboard",
+    description:
+      "A dark bento-grid dashboard for a motion studio where every tile is a live vector scene: an AI render engine orb, a rotating top-skills ticker, a growth chart with a tracking dot, a live deliveries map, a GPU gauge that keeps moving, a speed switch, a fingerprint scanner that grants access and an Activate button, with a light theme the whole board animates into",
+    added: "Nov 29, 2026",
+    kind: "Web app UI",
+    tech: "HTML + CSS + Canvas · vector scene engine · no libraries",
+    tags: ["dashboard", "bento", "motion", "dark", "light", "interactive", "sound"],
+    controls: [
+      { control: "FINGERPRINT", does: "Press and hold for three seconds: the scan runs and the tile flips to ACCESS GRANTED" },
+      { control: "ACTIVATE", does: "Press the big pill: it charges green with a sparkle" },
+      { control: "SPEED", does: "Press the switch: the tile lights up in a green and violet glow" },
+      { control: "THEME", does: "The moon button in the top bar animates every tile, and the page, between dark and light" },
+      { control: "MENU", does: "On small screens the burger opens the sidebar; Esc closes it and ⌘K / Ctrl+K jumps to search" },
+    ],
+    credits: [
+      "Northlight is a fictional studio.",
+      "The tile animations are replayed from a Rive community bento-grid scene by Viky Wijaya; the designer's photo and the Rive wordmark from that file are not included.",
+      "Poppins, under the SIL Open Font License.",
+    ],
+    demo: "/product-demos/bento-dashboard.html",
+    thumbnail: "/product-demos/bento-dashboard.jpg",
+  },
+  {
+    slug: "studio-dashboard",
+    title: "Studio Console Dashboard",
+    description:
+      "A soft, light studio console for listening back to masters: a dark waveform deck with a draggable playhead, live peak, loudness and listening-time cards with sparklines, a tactile transport, a big volume knob, three tone knobs over a live spectrum, stereo level meters and a filterable queue",
+    added: "Nov 28, 2026",
+    kind: "Web app UI",
+    tech: "HTML + CSS + Canvas · no libraries",
+    tags: ["dashboard", "audio", "music", "neumorphic", "light", "interactive"],
+    controls: [
+      { control: "PLAY · PAUSE · STOP", does: "Runs the track: the playhead sweeps the waveform, the meters, spectrum and live cards move with it; Space plays and pauses" },
+      { control: "PREVIOUS · NEXT", does: "Steps through the queue with a scrambled title change; a track that ends rolls into the next" },
+      { control: "WAVEFORM", does: "Click or drag to seek; with it focused, the arrow keys jump five seconds" },
+      { control: "VOLUME KNOB", does: "Drag, scroll or use the arrow keys; the meters and live cards follow the level" },
+      { control: "LOW · MID · HIGH", does: "Tone knobs from −12 to +12 dB that reshape the spectrum; the reset key sets all three back to flat" },
+      { control: "QUEUE", does: "Click a track to load it, or the playing one to pause; the filter narrows the queue by title or artist" },
+    ],
+    credits: [
+      "Studio Console is a fictional product.",
+      "This copy ships silent: the original embedded three songs, which are not included. Each track keeps its title, artist credit, length and waveform, measured from the original, and plays on a silent clock.",
+      "Inter Tight, under the SIL Open Font License.",
+    ],
+    demo: "/product-demos/studio-dashboard.html",
+    thumbnail: "/product-demos/studio-dashboard.jpg",
+  },
+  {
+    slug: "keycap-dashboard",
+    title: "Keycap Studio Dashboard",
+    description:
+      "A dark, anodized workspace dashboard for a design team where every control is a mechanical keycap that presses down and clicks: seven keys of navigation under a sliding LED, KPI cards with sparklines, an edits-per-day chart you can scrub, component adoption bars, a recent-files table you can search, sort and select, and a live activity feed",
+    added: "Nov 28, 2026",
+    kind: "Web app UI",
+    tech: "HTML + CSS + SVG · Web Audio · no libraries",
+    tags: ["dashboard", "skeuomorphic", "keycaps", "design tools", "dark", "interactive", "sound"],
+    controls: [
+      { control: "NAV KEYS 1–7", does: "Overview, Files, Components, Drafts, Reviews, Team and Settings: the key presses in, the LED slides to it and the page title follows; the number keys do the same" },
+      { control: "7D · 30D · 90D", does: "Re-counts the four KPI cards and re-draws the edits-per-day chart against the previous period" },
+      { control: "HOVER THE CHART", does: "Scrubs a crosshair across the days with the current and previous values" },
+      { control: "SEARCH FILES", does: "Filters the recent-files table as you type; / jumps to it" },
+      { control: "SORT · ROWS", does: "Switches the table between most recent and A–Z; click a row to select it" },
+      { control: "NEW FILE", does: "Adds an untitled draft to the table and the activity feed with a toast; N does the same" },
+      { control: "DEV MODE", does: "Flips a switch that outlines every panel of the layout; D does the same" },
+      { control: "SOUND", does: "Turns the synthesized key clicks on hover and press on or off" },
+    ],
+    credits: ["Keycap Studio is a fictional product.", "Inter and JetBrains Mono, under the SIL Open Font License.", "Key clicks synthesized live with the Web Audio API; no audio files."],
+    demo: "/product-demos/keycap-dashboard.html",
+    thumbnail: "/product-demos/keycap-dashboard.jpg",
+  },
+  {
     slug: "nineal-console",
     title: "Nineal Support Agent Console",
     description:

@@ -21,12 +21,16 @@ import ItemSheet, { SheetCarousel, SheetRow } from "@/components/ItemSheet";
 import { isRecent, shortDate } from "@/lib/sheetDates";
 import ModalDesc from "@/components/ModalDesc";
 import { shuffle } from "@/data/prompts";
+import FilterRow from "@/components/FilterRow";
+import { itemTagsOf, rankTags } from "@/lib/feedTags";
 
 /* A new order on every page load, like PAGES and MOTION. Kept for the visit, so closing a
    dialog (which changes the route) doesn't reshuffle the grid, and the dialog's previous / next
    and "more" lists follow the grid's order. */
 let dealt: ProductEntry[] | null = null;
 const ordered = () => (dealt ??= shuffle(products));
+const SKIP = ["interactive"];
+const tagsOf = (e: { tags: readonly string[] }) => itemTagsOf(e, SKIP);
 
 /**
  * /products and /products/:slug. A product is a device or app concept you can
@@ -382,6 +386,10 @@ const Products = ({ overlay }: { overlay?: boolean }) => {
   const { close, go } = useOverlayNav(overlay, "/products");
   const open = getProductBySlug(slug);
   const compact = useIsCompact();
+  const [filter, setFilter] = useState("all");
+  // A chip needs two items behind it
+  const tags = useMemo(() => rankTags(products.map(tagsOf), 2), []);
+  const shown = filter === "all" ? ordered() : ordered().filter((e) => tagsOf(e).includes(filter));
   useAgentDark();
 
   useSeo({
@@ -430,8 +438,9 @@ const Products = ({ overlay }: { overlay?: boolean }) => {
         <AgentPanel />
 
         <div className="media-grid layer-grid">
+          <FilterRow tags={tags} total={products.length} active={filter} onPick={setFilter} label="Filter products" />
           <div className="card-grid">
-            {ordered().map((p) => (
+            {shown.map((p) => (
               <ProductTile key={p.slug} entry={p} />
             ))}
           </div>

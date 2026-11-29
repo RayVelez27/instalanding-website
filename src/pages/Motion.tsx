@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Layers, LayoutGrid, Maximize2, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Maximize2, X } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import SiteTopBar from "@/components/SiteTopBar";
 import RouteBanner from "@/components/RouteBanner";
 import FilterRow from "@/components/FilterRow";
-import ViewToggle from "@/components/ViewToggle";
 import { useViewPref } from "@/hooks/useViewPref";
 import LibraryCard from "@/components/LibraryCard";
 import { rankTags, systemTagsOf } from "@/lib/feedTags";
@@ -516,7 +515,7 @@ const Motion = ({ overlay }: { overlay?: boolean }) => {
   const open = getMotionBySlug(slug);
   const fromList = Boolean((location.state as { fromList?: boolean } | null)?.fromList);
   useAgentDark();
-  const [view, pickView, canSwitch] = useViewPref("il-motion-view", "deck");
+  const [view] = useViewPref("il-motion-view", "deck");
   const [filter, setFilter] = useState("all");
   const tags = useMemo(() => rankTags(motions.map(systemTagsOf)), []);
   const shown = filter === "all" ? order() : order().filter((m) => systemTagsOf(m).includes(filter));
@@ -552,16 +551,6 @@ const Motion = ({ overlay }: { overlay?: boolean }) => {
       <Sidebar />
       <main>
         <SiteTopBar />
-        {canSwitch && (
-          <ViewToggle
-            view={view}
-            onPick={pickView}
-            options={[
-              { id: "grid", label: "GRID", Icon: LayoutGrid, note: "Every study at once" },
-              { id: "deck", label: "DECK", Icon: Layers, note: "One study at a time, live" },
-            ]}
-          />
-        )}
         {view === "grid" && (
           <RouteBanner
             tone="motion"

@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { PAGES } from "@/lib/libraryItems";
 import HtmlTypewriter from "@/components/HtmlTypewriter";
 import WorksWith from "@/components/WorksWith";
@@ -10,15 +9,13 @@ import SignupField from "@/components/SignupField";
  * HOME's "Built for agents" band, at the foot of the page: "Hand it to your
  * agent." On the left the promise, the agents it works with (as on the hero)
  * and the New drops email signup (the sidebar's, in the band's style); on the right a
- * terminal where the agent writes the page: the prompt, then index.html
- * streaming in line by line (syntax-coloured, following the line being
+ * terminal where the agent writes the page: index.html streaming in line by line (syntax-coloured, following the line being
  * written) under a progress bar, then "index.html ready", and again.
  */
 const DEMO = PAGES.find((p) => p.slug === "kairo-ai-time-assistant-page") ?? PAGES[0];
 const TITLE = DEMO.title.replace(/ Landing Page$| Page$/, "");
 const BRAND = TITLE.split(" ")[0];
 
-const ASK = `build a landing page like ${BRAND} for my app`;
 
 /* What the agent writes: the top of a single-file page in the demo's brand */
 const FILE = `<!doctype html>
@@ -50,7 +47,6 @@ const FILE = `<!doctype html>
 const FILE_LINES = FILE.split("\n").length;
 
 const HomeAgents = () => {
-  const location = useLocation();
   const [progress, setProgress] = useState(0);
   const onProgress = useCallback((p: number) => setProgress(p), []);
   const done = progress >= 1;
@@ -76,9 +72,6 @@ const HomeAgents = () => {
             <i />
             <i />
             <span>agent · ~/my-app</span>
-          </div>
-          <div className="hx-term-cmd">
-            <b aria-hidden="true">›</b> {ASK}
           </div>
           <HtmlTypewriter
             snippet={FILE}
@@ -107,9 +100,6 @@ const HomeAgents = () => {
             <span>
               <i aria-hidden="true" /> ONE FILE · NO DEPENDENCIES
             </span>
-            <Link to={`/prompt/${DEMO.slug}`} state={{ backgroundLocation: location }}>
-              {BRAND} template <ArrowRight size={15} aria-hidden="true" />
-            </Link>
           </div>
         </div>
       </div>

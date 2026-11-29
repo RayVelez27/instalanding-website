@@ -192,4 +192,7 @@ export const HERO_ACCENTS: Record<string, string> = {
   "i:healthcare-buttons": "#e2ba79",
   "i:css-software-icons": "#ece8df",
   "i:glassmorphism-material": "#c288f1",
+  "d:keycap-dashboard": "#80abfa",
+  "d:studio-dashboard": "#ffab5c",
+  "d:bento-dashboard": "#35fda2",
 };

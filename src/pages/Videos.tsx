@@ -21,12 +21,16 @@ import ItemSheet, { SheetCarousel, SheetRow } from "@/components/ItemSheet";
 import { isRecent, shortDate } from "@/lib/sheetDates";
 import ModalDesc from "@/components/ModalDesc";
 import { shuffle } from "@/data/prompts";
+import FilterRow from "@/components/FilterRow";
+import { itemTagsOf, rankTags } from "@/lib/feedTags";
 
 /* A new order on every page load, like PAGES and MOTION. Kept for the visit, so closing a
    dialog (which changes the route) doesn't reshuffle the grid, and the dialog's previous / next
    and "more" lists follow the grid's order. */
 let dealt: VideoEntry[] | null = null;
 const ordered = () => (dealt ??= shuffle(videos));
+const SKIP = [] as string[];
+const tagsOf = (e: { tags: readonly string[] }) => itemTagsOf(e, SKIP);
 
 /**
  * /videos and /videos/:slug. A video renders live in the browser from one
@@ -374,6 +378,10 @@ const Videos = ({ overlay }: { overlay?: boolean }) => {
   const { close, go } = useOverlayNav(overlay, "/videos");
   const open = getVideoBySlug(slug);
   const compact = useIsCompact();
+  const [filter, setFilter] = useState("all");
+  // A chip needs two items behind it
+  const tags = useMemo(() => rankTags(videos.map(tagsOf), 2), []);
+  const shown = filter === "all" ? ordered() : ordered().filter((e) => tagsOf(e).includes(filter));
   useAgentDark();
 
   useSeo({
@@ -418,8 +426,9 @@ const Videos = ({ overlay }: { overlay?: boolean }) => {
         <AgentPanel />
 
         <div className="media-grid layer-grid">
+          <FilterRow tags={tags} total={videos.length} active={filter} onPick={setFilter} label="Filter videos" />
           <div className="card-grid">
-            {ordered().map((m) => (
+            {shown.map((m) => (
               <VideoTile key={m.slug} entry={m} />
             ))}
           </div>

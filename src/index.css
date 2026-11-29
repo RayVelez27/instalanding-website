@@ -5327,6 +5327,9 @@ html.agent-dark .home-toast { border: 1px solid #333439; }
   padding: 58px 26px 52px;
   background: radial-gradient(90% 120% at 70% 60%, #262626 0%, #121212 45%, #060606 80%);
   color: #fff;
+  /* A rounded card like HOME's hero, inset to line up with the grid below */
+  margin: 10px 8px 0;
+  border-radius: 16px;
 }
 .route-banner--pages { --au1: 40, 90, 255; --au2: 0, 210, 255; --au3: 130, 70, 255; }
 .route-banner--systems { --au1: 22, 199, 132; --au2: 0, 170, 160; --au3: 170, 230, 60; }
@@ -5335,7 +5338,7 @@ html.agent-dark .home-toast { border: 1px solid #333439; }
 .route-banner-title { margin: 16px 0 0; font-family: 'Inter Tight', 'Inter', system-ui, sans-serif; font-size: clamp(38px, 4.4vw, 72px); font-weight: 800; line-height: 0.9; letter-spacing: -0.035em; color: #fff; }
 .route-banner-title > span { display: inline-block; }
 .route-banner-desc { justify-self: end; max-width: 520px; margin: 0; padding-bottom: 6px; font-family: 'Inter Tight', 'Inter', system-ui, sans-serif; font-size: clamp(15px, 1.15vw, 18px); font-weight: 500; line-height: 1.5; color: rgba(255, 255, 255, 0.88); }
-html.agent-dark .route-banner { border-bottom: 1px solid #242529; }
+html.agent-dark .route-banner { border: 1px solid #242529; }
 @media (max-width: 900px) {
   .route-banner { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 40px 26px 36px; }
   .route-banner-desc { justify-self: start; padding: 0; }
@@ -6716,10 +6719,8 @@ html.agent-dark .signup--band .signup-done { color: #e2e98f; }
 .hx-term-bar { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border-bottom: 1.5px solid rgba(245, 244, 240, 0.32); font: 400 clamp(14px, 1.05vw, 17px)/1 'IBM Plex Mono', monospace; color: #f5f4f0; }
 .hx-term-bar i { width: 12px; height: 12px; border-radius: 50%; background: #6d6b66; }
 .hx-term-bar span { margin-left: 16px; }
-.hx-term-cmd { padding: 16px 22px 10px; font: 400 clamp(14px, 1.1vw, 17.5px)/1.45 'IBM Plex Mono', monospace; color: #f5f4f0; }
-.hx-term-cmd b { margin-right: 0.5em; font-weight: 500; color: #d9e36a; }
 /* The file, streaming in: a short window that follows the line being written, fading out at the top */
-.hx-term-code.hc { height: clamp(210px, 17vw, 268px); margin: 0; padding: 4px 0 14px; overflow: hidden; font: 400 clamp(11.5px, 0.88vw, 13.5px)/1.7 'IBM Plex Mono', monospace; color: #e9e7e2; white-space: pre; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%); mask-image: linear-gradient(180deg, transparent 0, #000 22%); }
+.hx-term-code.hc { height: clamp(250px, 19vw, 308px); margin: 0; padding: 14px 0 14px; overflow: hidden; font: 400 clamp(11.5px, 0.88vw, 13.5px)/1.7 'IBM Plex Mono', monospace; color: #e9e7e2; white-space: pre; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%); mask-image: linear-gradient(180deg, transparent 0, #000 22%); }
 .hx-term-code .hc-line { grid-template-columns: 46px minmax(0, 1fr); }
 .hx-term-code .hc-ln { color: #5f5d58; }
 .hx-term-code .hc-line.is-current { background: linear-gradient(90deg, rgba(217, 227, 106, 0.08), transparent 80%); }
@@ -6784,7 +6785,6 @@ html.agent-dark .hx-end .site-footer-links li:last-child a, html.agent-dark .hx-
   .hx-agents-r { padding: 24px 0 0; }
   .hx-signup { max-width: none; }
   .hx-agents h2 { font-size: clamp(40px, 12vw, 60px); }
-  .hx-term-cmd { padding: 14px 16px 8px; font-size: 13px; }
   .hx-term-code.hc { height: 220px; font-size: 11px; }
   .hx-term-code .hc-line { grid-template-columns: 32px minmax(0, 1fr); }
   .hx-term-status { padding: 0 16px; font-size: 12px; }

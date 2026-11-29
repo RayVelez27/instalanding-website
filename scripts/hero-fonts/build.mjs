@@ -29,6 +29,8 @@ const DEFAULT_FACE = "times new roman";
 const OVERRIDES = {
   // Its wide-tracked headline read too loose at the hero's size
   "m:maison-noir-disintegrate": { ls: 0.04 },
+  // Its fonts are loaded at runtime under internal names (vf1, vf7): they are Poppins
+  "d:bento-dashboard": { d: "'Poppins', system-ui, sans-serif", dw: "600", ls: 0, b: "'Poppins', system-ui, sans-serif", href: ["https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"] },
 };
 
 const names = (stack) => stack.split(",").map((f) => f.trim().replace(/^["']|["']$/g, "")).filter(Boolean);

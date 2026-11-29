@@ -15,7 +15,7 @@ import { useSeo } from "@/hooks/useSeo";
 /**
  * HOME: the front door, curated rather than complete. The hero ("Give your
  * agent a design."): describe a page and the best match shows beside it, live,
- * ready to copy for an agent or download (HomeHero); "This week", one big
+ * ready to copy for an agent or download (HomeHero); "Most Popular", one big
  * pick and two beside it; then one row per layer (pages, systems, motion,
  * products, videos, icons), four big cards in view that slide
  * sideways, dealt at random per visit; the "Built for agents" band; and the

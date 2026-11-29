@@ -1,5 +1,6 @@
 // The accent colour of every library item -> src/data/heroAccents.ts
-// Usage, with the dev server on :8080 and jobs.json made by jobs.mts: node scripts/hero-fonts/accents.mjs   (BASE=, CHROME= to override)
+// Usage, with the dev server on :8080 and jobs.json made by jobs.mts: node scripts/hero-fonts/accents.mjs   (BASE=, CHROME= to override;
+// ONLY=d:new-item,p:another to add or refresh just those items and keep the rest)
 //
 // 1. In the item's own page, the colours it shows off: the headline (its colour and
 //    any gradient-text stops), coloured words inside headings, the solid fills of
@@ -14,7 +15,8 @@ const HERE = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:
 const OUT = process.argv[2] ?? path.join(HERE, "../../src/data/heroAccents.ts");
 const BASE = process.env.BASE ?? "http://localhost:8080";
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const jobs = JSON.parse(fs.readFileSync(path.join(HERE, "jobs.json"), "utf8"));
+const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
+const jobs = JSON.parse(fs.readFileSync(path.join(HERE, "jobs.json"), "utf8")).filter(([k]) => !ONLY || ONLY.has(k));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const withTimeout = (p, ms) => Promise.race([p, sleep(ms).then(() => "TIMEOUT")]);
 
@@ -106,11 +108,13 @@ const NEUTRAL = "#ece8df";
 
 let proc, ws, id = 0; const w = new Map();
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; w.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-async function start() {
+async function start(tries = 3) {
   const port = 9300 + Math.floor(Math.random() * 400);
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), "acc-"));
   proc = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "--mute-audio", "about:blank"], { stdio: "ignore" });
   let tabs; for (let i = 0; i < 160; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (tabs.length) break; } catch {} await sleep(250); }
+  // A busy machine can be slow to bring Chrome up: try again rather than crash mid-run
+  if (!tabs?.length) { try { proc.kill(); } catch {} if (tries > 1) return start(tries - 1); throw new Error("Chrome did not start"); }
   ws = new WebSocket(tabs.find((t) => t.type === "page").webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
@@ -124,7 +128,9 @@ const stop = () => { try { ws.close(); } catch {} try { proc.kill(); } catch {} 
 const evalIn = async (expr, ms) => { const r = await withTimeout(send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }), ms); return r === "TIMEOUT" ? "TIMEOUT" : r.result?.result?.value ?? null; };
 
 await start();
-const out = {}, how = {};
+// With ONLY, keep everything else already in the file and add or refresh just those keys
+const out = ONLY && fs.existsSync(OUT) ? Object.fromEntries([...fs.readFileSync(OUT, "utf8").matchAll(/^  "([^"]+)": "(#[0-9a-f]{6})",$/gm)].map((m) => [m[1], m[2]])) : {};
+const how = {};
 for (const [key, file, picture] of jobs) {
   let c = null;
   const nav = await withTimeout(send("Page.navigate", { url: BASE + file }), 8000);

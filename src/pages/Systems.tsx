@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { BookOpen, LayoutGrid } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import SystemModal from "@/components/SystemModal";
 import SiteTopBar from "@/components/SiteTopBar";
@@ -9,7 +8,6 @@ import { AgentPanel } from "@/components/AgentMode";
 import { useOverlayNav } from "@/hooks/useOverlayNav";
 import { useAgentDark } from "@/hooks/useAgentDark";
 import FilterRow from "@/components/FilterRow";
-import ViewToggle from "@/components/ViewToggle";
 import { useViewPref } from "@/hooks/useViewPref";
 import SystemBook from "@/components/SystemBook";
 import LibraryCard from "@/components/LibraryCard";
@@ -69,7 +67,7 @@ const Systems = ({ overlay }: { overlay?: boolean }) => {
   const open = getSystemBySlug(slug);
   useAgentDark();
   const [filter, setFilter] = useState("all");
-  const [view, pickView, canSwitch] = useViewPref("il-systems-view", "book");
+  const [view] = useViewPref("il-systems-view", "book");
   const tags = useMemo(() => rankTags(systems.map(systemTagsOf)), []);
   const shown = filter === "all" ? order() : order().filter((s) => systemTagsOf(s).includes(filter));
 
@@ -106,16 +104,6 @@ const Systems = ({ overlay }: { overlay?: boolean }) => {
       <Sidebar />
       <main>
         <SiteTopBar />
-        {canSwitch && (
-          <ViewToggle
-            view={view}
-            onPick={pickView}
-            options={[
-              { id: "grid", label: "GRID", Icon: LayoutGrid, note: "Every system at once" },
-              { id: "book", label: "BOOK", Icon: BookOpen, note: "A page per system" },
-            ]}
-          />
-        )}
         {view === "grid" && (
           <RouteBanner
             tone="systems"

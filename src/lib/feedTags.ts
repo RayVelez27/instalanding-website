@@ -41,3 +41,11 @@ export const feedTags = (list: readonly PromptEntry[]) => rankTags(list.map(tags
 export const systemTagsOf = (s: { theme: string; tags: readonly string[] }) => [
   ...new Set([s.theme, ...s.tags.map((t) => t.toLowerCase()).filter((t) => t !== "dark" && t !== "light")]),
 ];
+
+/**
+ * VIDEOS and PRODUCTS chips: an item's own tags, lower-cased. `skip` drops tags
+ * that would describe nearly everything on the route ("interactive" on PRODUCTS).
+ */
+export const itemTagsOf = (item: { tags: readonly string[] }, skip: readonly string[] = []) => [
+  ...new Set(item.tags.map((t) => t.toLowerCase()).filter((t) => !skip.includes(t))),
+];

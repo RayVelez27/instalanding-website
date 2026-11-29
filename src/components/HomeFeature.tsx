@@ -1,13 +1,13 @@
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import { HOME_PICKS } from "@/data/homePicks";
 import { EVERYTHING, LABEL, PAGE_ITEMS, PRODUCT_ITEMS, VIDEO_ITEMS, type Item } from "@/lib/libraryItems";
 import { track } from "@/lib/track";
 
 /**
- * "This week" under the HOME hero: one big pick and two beside it (stacked on
- * desktop, side by side on tablets, the big one alone on phones). Picked by
- * hand in data/homePicks.ts; missing picks fill up with the newest video,
+ * "Most Popular" under the HOME hero: one big tile and two beside it (stacked on
+ * desktop, side by side on tablets). The most-opened items, set in
+ * data/homePicks.ts; missing picks fill up with the newest video,
  * product and page. Every tile is one link.
  */
 const byKey = new Map(EVERYTHING.map((it) => [it.key, it]));
@@ -56,15 +56,9 @@ const HomeFeature = () => {
   return (
     <section className="hx-feature-sec home-reveal" aria-labelledby="hx-week">
       <div className="hx-head">
-        <span className="hx-head-n">THIS WEEK</span>
         <div className="hx-head-t">
-          <h2 id="hx-week">New in the library</h2>
-          <p>Hand-picked from the latest drops.</p>
-        </div>
-        <div className="hx-head-tools">
-          <Link to="/videos" className="hx-seeall">
-            All new <ArrowRight size={14} aria-hidden="true" />
-          </Link>
+          <h2 id="hx-week">Most Popular</h2>
+          <p>What people open most in the library.</p>
         </div>
       </div>
       <div className="hx-feature">
