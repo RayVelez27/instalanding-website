@@ -4996,7 +4996,6 @@ html.agent-dark .mlab-page-desc { color: #a1a09e; }
   gap: 18px;
   margin: 0;
   padding: 16px 26px;
-  border-bottom: 1px solid var(--home-line);
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: saturate(1.4) blur(14px);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
@@ -5293,7 +5292,7 @@ html.agent-dark .home-more-art { border-color: #292a2e; }
 }
 
 /* Agent Mode: the light parts go dark with the rest of the site */
-html.agent-dark .home-top { border-bottom-color: #2e2f34; background: rgba(20, 21, 24, 0.88); } /* the page's charcoal (#141518), not black */
+html.agent-dark .home-top { background: rgba(20, 21, 24, 0.88); } /* the page's charcoal (#141518), not black */
 html.agent-dark .home-search { border-color: #2e2f34; background: #1c1d21; color: #8b8a88; }
 html.agent-dark .home-search:focus-within { border-color: #e8e6e3; background: #141518; box-shadow: none; color: #e8e6e3; }
 html.agent-dark .home-search input { color: #e8e6e3; }
