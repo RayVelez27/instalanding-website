@@ -33,6 +33,67 @@ export interface ProductEntry {
 
 export const products: ProductEntry[] = [
   {
+    slug: "weather-dashboard",
+    title: "Frosted Weather Dashboard",
+    description:
+      "A warm, frosted-glass weather dashboard for four saved cities: a dark hero card with a glossy 3D weather icon that tilts with your pointer, today's highlights from feels-like to visibility, a six-day forecast, an hourly temperature curve and a sun arc with air quality, all switching city with a letter-by-letter reveal and between °C and °F",
+    added: "Nov 29, 2026",
+    kind: "Web app UI",
+    tech: "HTML + CSS + SVG · no libraries",
+    tags: ["dashboard", "weather", "glassmorphism", "data viz", "light", "interactive"],
+    controls: [
+      { control: "SAVED CITIES", does: "Click Los Angeles, Osaka, Marseille or Hamburg: the name types itself in, the temperature counts to the new value and every panel swaps with it" },
+      { control: "← →", does: "The arrow keys, or the glass arrows on smaller screens, step through the cities" },
+      { control: "SEARCH CITY", does: "Type a saved city or its country code and press Enter to jump to it" },
+      { control: "°C · °F", does: "Converts every temperature, the wind to mph and the visibility to miles" },
+      { control: "HEART", does: "Toggles the saved mark on the city shown" },
+    ],
+    credits: ["The weather figures are sample data; no forecast service is connected.", "Inter, under the SIL Open Font License."],
+    demo: "/product-demos/weather-dashboard.html",
+    thumbnail: "/product-demos/weather-dashboard.jpg",
+  },
+  {
+    slug: "sentinel-dashboard",
+    title: "Sentinel AI Agent Console",
+    description:
+      "A dark console for a fleet of six AI agents watched over by Sentinel, a living vector eye that follows your pointer: each agent is its own animated orb with latency and a sparkline, and pointing at one dilates the eye, names the agent and isolates its share of the GPU ring, beside an inference-throughput chart against capacity",
+    added: "Nov 29, 2026",
+    kind: "Web app UI",
+    tech: "HTML + CSS + Canvas + SVG · vector scene engine · no libraries",
+    tags: ["dashboard", "ai agents", "llm ops", "data viz", "dark", "interactive"],
+    controls: [
+      { control: "THE EYE", does: "Follows your pointer anywhere on the page, or your tap on a phone" },
+      { control: "AGENT CARDS", does: "Point at an agent to freeze its orb: the eye dilates, names it and its role, the card glows and the GPU ring shows only its hours; click to pin it, click again to let go" },
+      { control: "1H · 24H · 7D · 30D", does: "Re-draws the throughput chart for the range and re-counts the change" },
+      { control: "HOVER THE CHART", does: "A crosshair and tooltip with throughput and capacity at each point" },
+    ],
+    credits: [
+      "Sentinel and its six agents are fictional, and every figure is sample data.",
+      "The eye and the agent orbs are replayed from a Rive community scene.",
+      "Space Grotesk and JetBrains Mono, under the SIL Open Font License.",
+    ],
+    demo: "/product-demos/sentinel-dashboard.html",
+    thumbnail: "/product-demos/sentinel-dashboard.jpg",
+  },
+  {
+    slug: "energy-dashboard",
+    title: "Glass Energy Usage Dashboard",
+    description:
+      "A frosted-glass home energy dashboard in sky blue: cost, usage, peak demand and solar offset tiles, a glowing consumption curve you scrub with a lit ball and a live readout, a day, week and month switch that morphs the curve, usage by room and a monthly budget ring, all re-counted month by month",
+    added: "Nov 29, 2026",
+    kind: "Web app UI",
+    tech: "HTML + CSS + SVG · no libraries",
+    tags: ["dashboard", "energy", "glassmorphism", "data viz", "light", "interactive"],
+    controls: [
+      { control: "SCRUB THE CHART", does: "Drag across the consumption curve: the ball rides the line and the readout shows the kWh and the time; with it focused, the arrow keys step and Home / End jump to the ends" },
+      { control: "DAY · WEEK · MONTH", does: "Morphs the curve to the new range and re-counts the tiles, the axis and usage by room; the arrow keys move between the three" },
+      { control: "‹ MONTH ›", does: "Steps through the months: cost, usage, solar offset, the comparison with the month before and the budget ring all follow" },
+    ],
+    credits: ["The figures are simulated; no meter is connected.", "Inter, under the SIL Open Font License."],
+    demo: "/product-demos/energy-dashboard.html",
+    thumbnail: "/product-demos/energy-dashboard.jpg",
+  },
+  {
     slug: "bento-dashboard",
     title: "Bento Motion Studio Dashboard",
     description:

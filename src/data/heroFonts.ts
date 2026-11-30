@@ -187,4 +187,7 @@ export const HERO_FONTS: Record<string, HeroFont> = {
   "d:keycap-dashboard": {"d":"'Inter', -apple-system, BlinkMacSystemFont, sans-serif","dw":"500","ls":-0.02,"b":"'Inter', -apple-system, BlinkMacSystemFont, sans-serif","href":["https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"]},
   "d:studio-dashboard": {"d":"'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif","dw":"600","ls":-0.025,"b":"'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif"},
   "d:bento-dashboard": {"d":"'Poppins', system-ui, sans-serif","dw":"600","ls":0,"b":"'Poppins', system-ui, sans-serif","href":["https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"]},
+  "d:energy-dashboard": {"d":"'Inter', system-ui, sans-serif","dw":"400","ls":-0.06,"b":"'Inter', system-ui, sans-serif","href":["https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"]},
+  "d:sentinel-dashboard": {"d":"'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI'","dw":"600","ls":-0.01,"b":"'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI'","href":["https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"]},
+  "d:weather-dashboard": {"d":"'Inter', system-ui, sans-serif","dw":"600","ls":-0.04,"b":"'Inter', system-ui, sans-serif","href":["https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"]},
 };

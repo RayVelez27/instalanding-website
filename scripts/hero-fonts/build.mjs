@@ -31,6 +31,10 @@ const OVERRIDES = {
   "m:maison-noir-disintegrate": { ls: 0.04 },
   // Its fonts are loaded at runtime under internal names (vf1, vf7): they are Poppins
   "d:bento-dashboard": { d: "'Poppins', system-ui, sans-serif", dw: "600", ls: 0, b: "'Poppins', system-ui, sans-serif", href: ["https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"] },
+  // Its font is an inlined Inter subset named "Inter DS", which Google Fonts does not serve
+  "d:energy-dashboard": { d: "'Inter', system-ui, sans-serif", dw: "400", ls: -0.06, b: "'Inter', system-ui, sans-serif", href: ["https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"] },
+  // Same: an inlined Inter named "Inter Var"
+  "d:weather-dashboard": { d: "'Inter', system-ui, sans-serif", dw: "600", ls: -0.04, b: "'Inter', system-ui, sans-serif", href: ["https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"] },
 };
 
 const names = (stack) => stack.split(",").map((f) => f.trim().replace(/^["']|["']$/g, "")).filter(Boolean);

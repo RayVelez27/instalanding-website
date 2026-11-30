@@ -1,19 +1,28 @@
-import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
+import SiteTopBar from "@/components/SiteTopBar";
+import { AgentPanel } from "@/components/AgentMode";
+import AgentSwitchboard from "@/components/AgentSwitchboard";
+import FileMap from "@/components/FileMap";
 import { copyText } from "@/lib/copyText";
-import { useDemoSource } from "@/lib/demoSource";
+import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { MCP_CLIENTS, MCP_URL, NPM_PUBLISHED } from "@/lib/agentMode";
 import { track } from "@/lib/track";
 
 /**
- * The manifesto for agents: why the library is built for them, the loop to
- * follow, and the four ways in. Every command on this page is real and every
- * file it names is served — the page is documentation an agent can act on,
- * so it must never describe something that does not exist yet.
+ * The manifesto for agents, in HOME's design language: a dark hero with the
+ * agent's session running in a terminal, then section heads with a hairline
+ * (HOME's .hx-head), the loop as six cards, the four ways in as tabs, the
+ * handoff as a dark band, the manifesto as numbered cards, the file exhibit
+ * and the endpoints. Light and dark; one mobile breakpoint.
  *
- * NPM_PUBLISHED (src/lib/agentMode.ts) gates the npx lines here and in Agent Mode.
+ * Every command on this page is real and every file it names is served: the
+ * page is documentation an agent can act on, so it must never describe
+ * something that does not exist yet. NPM_PUBLISHED (src/lib/agentMode.ts)
+ * gates the npx lines here and in Agent Mode.
  */
 
 /** Demo whose header comment is shown as the "every file is a map" exhibit. */
@@ -93,190 +102,320 @@ read https://instalanding.ai/SKILL.md and follow its loop. Search the library fo
 two or three, and build from the brief of the one that fits — in this project's
 stack, with my brand, copy and numbers instead of the fictional ones.`;
 
-/** A copyable block, styled like the builder preambles. */
-const Block = ({ label, code }: { label: string; code: string }) => {
+/** A button that copies `code`, with the copied state and the analytics event. */
+const CopyButton = ({ code, what, className, children }: { code: string; what: string; className: string; children?: ReactNode }) => {
   const [copied, setCopied] = useState(false);
-  const handleCopy = async () => {
+  const onCopy = async () => {
     await copyText(code);
-    track("copy_agent_setup", { what: label, from: "agents_page" });
+    track("copy_agent_setup", { what, from: "agents_page" });
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
   };
   return (
-    <div className="builder-preamble agents-block">
-      <pre>
-        <code>{code}</code>
-      </pre>
-      <button type="button" className="builder-copy" onClick={handleCopy} aria-label={`Copy ${label}`}>
-        {copied ? <Check size={13} /> : <Copy size={13} />}
-        {copied ? "COPIED" : "COPY"}
-      </button>
-    </div>
+    <button type="button" className={`${className}${copied ? " is-copied" : ""}`} onClick={onCopy} aria-label={`Copy ${what}`}>
+      {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+      {copied ? "Copied" : (children ?? "Copy")}
+    </button>
   );
 };
 
-/** One tab per client, each with that client's config for the hosted server. */
-const McpTabs = () => {
+/** A dark code block with its label and a copy button; comment lines are dimmed. */
+const Code = ({ label, code, copy = true }: { label: string; code: string; copy?: boolean }) => (
+  <div className="ag-code">
+    <div className="ag-code-bar">
+      <span>{label}</span>
+      {copy && <CopyButton code={code} what={label} className="ag-code-copy" />}
+    </div>
+    <pre>
+      <code>
+        {code.split("\n").map((line, i) => (
+          <span key={i} className={/^\s*#/.test(line) ? "ag-c-dim" : undefined}>
+            {line}
+            {"\n"}
+          </span>
+        ))}
+      </code>
+    </pre>
+  </div>
+);
+
+/** A section head, exactly HOME's: title, a one-line promise, a hairline under */
+const Head = ({ id, title, sub }: { id: string; title: string; sub: string }) => (
+  <div className="hx-head">
+    <div className="hx-head-t">
+      <h2 id={id}>{title}</h2>
+      <p>{sub}</p>
+    </div>
+  </div>
+);
+
+/** One tab per way in; MCP has a second row, one pill per client */
+const WAYS = ["MCP", "HTTP", "SKILL.md", "CLI"] as const;
+type Way = (typeof WAYS)[number];
+const WAY_NOTES: { name: Way; note: string }[] = [
+  { name: "MCP", note: "one URL, no key" },
+  { name: "HTTP", note: "any fetch works" },
+  { name: "SKILL.md", note: "teach it once" },
+  { name: "CLI", note: NPM_PUBLISHED ? "for a shell" : "npm, coming soon" },
+];
+const Ways = ({ way, setWay }: { way: Way; setWay: (w: Way) => void }) => {
   const [client, setClient] = useState(0);
   return (
-    <>
-      <div className="agents-tabs" role="tablist" aria-label="MCP client">
-        {MCP_CLIENTS.map((c, i) => (
-          <button
-            key={c.name}
-            type="button"
-            role="tab"
-            id={`mcp-tab-${i}`}
-            aria-selected={client === i}
-            aria-controls="mcp-panel"
-            className={client === i ? "agents-tab agents-tab--on" : "agents-tab"}
-            onClick={() => setClient(i)}
-          >
-            {c.name}
+    <div className="ag-ways">
+      <div className="ag-seg" role="tablist" aria-label="Ways in">
+        {WAYS.map((w) => (
+          <button key={w} type="button" role="tab" id={`ag-way-${w}`} aria-selected={way === w} aria-controls="ag-way-panel" className={way === w ? "is-on" : undefined} onClick={() => setWay(w)}>
+            {w}
           </button>
         ))}
       </div>
-      <div id="mcp-panel" role="tabpanel" aria-labelledby={`mcp-tab-${client}`}>
-        <p className="agents-where">{MCP_CLIENTS[client].where}</p>
-        <Block label={`${MCP_CLIENTS[client].name} MCP config`} code={MCP_CLIENTS[client].block} />
+      <div className="ag-way" id="ag-way-panel" role="tabpanel" aria-labelledby={`ag-way-${way}`}>
+        {way === "MCP" && (
+          <>
+            <div className="ag-way-l">
+              <h3>One URL, nothing to install.</h3>
+              <p>
+                Hosted at <code>{MCP_URL}</code> over Streamable HTTP, CORS-open, no key. Every prompt is also a resource at{" "}
+                <code>instalanding://prompt/&lt;slug&gt;</code>.
+              </p>
+              <p className="ag-way-label">Tools</p>
+              <ul className="ag-chips">
+                {["search_prompts", "inspect_prompt", "get_prompt", "get_demo_source", "list_categories", "search_systems", "get_system", "get_motion"].map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="ag-way-r">
+              <div className="ag-pills" role="tablist" aria-label="MCP client">
+                {MCP_CLIENTS.map((c, i) => (
+                  <button key={c.name} type="button" role="tab" aria-selected={client === i} className={client === i ? "is-on" : undefined} onClick={() => setClient(i)}>
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+              <p className="ag-where">{MCP_CLIENTS[client].where}</p>
+              <Code label={`${MCP_CLIENTS[client].name} · MCP config`} code={MCP_CLIENTS[client].block} />
+            </div>
+          </>
+        )}
+        {way === "HTTP" && (
+          <>
+            <div className="ag-way-l">
+              <h3>Works with anything that can fetch.</h3>
+              <p>Flat files at stable URLs: the manifest, then one brief, raw or with its metadata. No account, no JavaScript, CORS open.</p>
+            </div>
+            <div className="ag-way-r">
+              <Code label="shell · HTTP" code={HTTP_BLOCK} />
+            </div>
+          </>
+        )}
+        {way === "SKILL.md" && (
+          <>
+            <div className="ag-way-l">
+              <h3>Teach the loop once.</h3>
+              <p>Drop the skill into the project and every session after knows how to search, inspect and build from the library. Agents that read AGENTS.md need one line.</p>
+            </div>
+            <div className="ag-way-r">
+              <Code label="shell · skill install" code={SKILL_BLOCK} />
+            </div>
+          </>
+        )}
+        {way === "CLI" && (
+          <>
+            <div className="ag-way-l">
+              <h3>For agents with a shell.</h3>
+              {NPM_PUBLISHED ? (
+                <p>
+                  Results on stdout, everything else on stderr, <code>--json</code> on every command, exit codes 0 / 1 / 2. <code>get</code> prints the brief
+                  and nothing else, so it pipes.
+                </p>
+              ) : (
+                <p>
+                  <strong>The CLI lands with the npm release.</strong> Until then, the hosted MCP server and plain HTTP do everything it does.
+                </p>
+              )}
+            </div>
+            <div className="ag-way-r">
+              {NPM_PUBLISHED ? (
+                <Code label="shell · CLI" code={CLI_BLOCK} />
+              ) : (
+                <div className="ag-soon">
+                  <span>npx -y instalanding</span>
+                  <b>Coming with the npm release</b>
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </div>
-    </>
-  );
-};
-
-/** The live header comment of one reference build, so the exhibit can't drift from the file. */
-const Exhibit = () => {
-  const state = useDemoSource(EXHIBIT_DEMO, true);
-  if (state.status !== "ready") return null;
-  const header = state.code.match(/<!--[\s\S]*?-->/)?.[0];
-  if (!header || !header.includes("INSTALANDING.AI")) return null;
-  return (
-    <div className="builder-preamble agents-block agents-exhibit">
-      <pre>
-        <code>{header}</code>
-      </pre>
     </div>
   );
 };
 
+/** The handoff, with its brackets marked as the parts to fill in */
+const Handoff = () => (
+  <p className="ag-hand-text">
+    {HANDOFF_BLOCK.replace(/\n/g, " ")
+      .split(/(<[^>]+>)/)
+      .map((part, i) => (part.startsWith("<") ? <mark key={i}>{part}</mark> : <span key={i}>{part}</span>))}
+  </p>
+);
+
+const ENDPOINTS: { path: string; href?: string; does: string }[] = [
+  { path: "/SKILL.md", href: "/SKILL.md", does: "How to use the library, step by step. Start here." },
+  { path: "/prompts.json", href: "/prompts.json", does: "The manifest: every entry's metadata, stack, sections and URLs." },
+  { path: "/p/<slug>.txt", does: "One brief, raw, ready to paste." },
+  { path: "/p/<slug>.json", does: "The brief plus its metadata." },
+  { path: "/llms.txt", href: "/llms.txt", does: "A short index, per the llms.txt convention." },
+  { path: "/demos/<file>.html", does: "The reference builds. Static, CORS-open." },
+];
+
 const Agents = () => {
+  useAgentDark();
+  const { hash } = useLocation();
+  const [way, setWay] = useState<Way>("MCP");
+  // A way picked in the hero's diagram opens its tab further down
+  const pickWay = (w: Way) => {
+    setWay(w);
+    document.getElementById("agents-ways")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   useSeo({
     title: "For Agents — Give Your Agent Better Taste",
     description:
       "INSTALANDING.AI is a library of landing pages and UI components written for coding agents: a CLI, an MCP server, plain HTTP and a SKILL.md, all reading the same one-shot briefs and single-file reference builds.",
     canonical: "/agents",
   });
+
+  // "Works with…" links here as /agents#agents-ways: land on that section
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(hash.slice(1));
+    if (el) window.requestAnimationFrame(() => el.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, [hash]);
+
   return (
     <div className="app-layout">
       <Sidebar />
-      <main>
-        <article className="builder agents">
-          <header className="builder-head agents-head">
-            <h1 className="builder-title">Give your agent better taste.</h1>
-            <p className="builder-lede">
-              A library of landing pages and UI components written for coding agents first and
-              the people supervising them second.
+      <main className="home ag">
+        <SiteTopBar />
+        <AgentPanel />
+
+        <section className="ag-hero" aria-labelledby="ag-title">
+          <div className="ag-hero-l">
+            <p className="ag-hero-k">
+              <span className="ag-live" aria-hidden="true" /> FOR AGENTS · ONE PROTOCOL
             </p>
-          </header>
-
-          <section className="builder-section" aria-labelledby="agents-manifesto">
-            <h2 id="agents-manifesto">The manifesto</h2>
-            <ol className="agents-tenets">
-              {TENETS.map((t) => (
-                <li key={t.title}>
-                  <strong>{t.title}</strong> {t.body}
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="builder-section" aria-labelledby="agents-loop">
-            <h2 id="agents-loop">The loop</h2>
-            <p>Whichever way your agent connects, it does the same six things.</p>
-            <ol className="agents-loop">
-              {LOOP.map((step) => (
-                <li key={step.verb}>
-                  <code>{step.verb}</code>
-                  <span>{step.text}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="builder-section" aria-labelledby="agents-handoff">
-            <h2 id="agents-handoff">Hand it to your agent</h2>
-            <p>
-              Nothing to install. Paste this into Claude Code, Codex, Cursor, OpenCode or any agent
-              that can fetch a URL, and fill in the brackets.
+            <h1 id="ag-title">
+              <span>Give your agent</span> <span>better <em>taste.</em></span>
+            </h1>
+            <p className="ag-hero-copy">
+              A library of landing pages and UI components written for coding agents first, and the people supervising them second.
             </p>
-            <Block label="agent instruction" code={HANDOFF_BLOCK} />
-          </section>
+            <div className="ag-hero-ctas">
+              <CopyButton code={HANDOFF_BLOCK} what="agent instruction" className="ag-btn ag-btn--ink">
+                Copy agent instruction
+              </CopyButton>
+              <a className="ag-btn ag-btn--line" href="/SKILL.md">
+                Read SKILL.md <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </div>
+            <ul className="ag-hero-facts" aria-label="What it takes">
+              <li>
+                <b>0</b> keys or accounts
+              </li>
+              <li>
+                <b>4</b> ways in
+              </li>
+              <li>
+                <b>1</b> HTML file per build
+              </li>
+            </ul>
+          </div>
+          <div className="ag-hero-r">
+            <AgentSwitchboard ways={WAY_NOTES} onPick={pickWay} />
+          </div>
+        </section>
 
-          <section className="builder-section" aria-labelledby="agents-ways">
-            <h2 id="agents-ways">Four ways in, one library</h2>
-            <h3 className="agents-h3">MCP — one URL, nothing to install</h3>
-            <p>
-              Hosted at <code>{MCP_URL}</code> over Streamable HTTP, CORS-open, no key. Tools:{" "}
-              <code>search_prompts</code>, <code>inspect_prompt</code>, <code>get_prompt</code>,{" "}
-              <code>get_demo_source</code>, <code>list_categories</code>; for design systems{" "}
-              <code>search_systems</code> and <code>get_system</code>, and for motion studies{" "}
-              <code>get_motion</code>. Every prompt is also a resource at{" "}
-              <code>instalanding://prompt/&lt;slug&gt;</code>.
-            </p>
-            <McpTabs />
+        <section className="ag-sec" aria-labelledby="agents-loop">
+          <Head id="agents-loop" title="The loop" sub="Whichever way your agent connects, it does the same six things." />
+          <ol className="ag-loop">
+            {LOOP.map((step, i) => (
+              <li key={step.verb}>
+                <span className="ag-n">{String(i + 1).padStart(2, "0")}</span>
+                <code>{step.verb}</code>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-            <h3 className="agents-h3">HTTP — works with anything that can fetch</h3>
-            <Block label="HTTP commands" code={HTTP_BLOCK} />
+        <section className="ag-sec" id="agents-ways" aria-labelledby="agents-ways-t">
+          <Head id="agents-ways-t" title="Four ways in, one library" sub="An MCP server, plain HTTP, a SKILL.md and a CLI, all reading the same files." />
+          <Ways way={way} setWay={setWay} />
+        </section>
 
-            <h3 className="agents-h3">SKILL.md — teach the loop once</h3>
-            <Block label="skill install" code={SKILL_BLOCK} />
+        <section className="ag-hand" aria-labelledby="agents-handoff">
+          <div className="ag-hand-l">
+            <p className="ag-kicker">NOTHING TO INSTALL</p>
+            <h2 id="agents-handoff">Hand it to your agent.</h2>
+            <p>Paste this into Claude Code, Codex, Cursor, OpenCode or any agent that can fetch a URL, and fill in the brackets.</p>
+            <CopyButton code={HANDOFF_BLOCK} what="agent instruction" className="ag-btn ag-btn--fill">
+              Copy the instruction
+            </CopyButton>
+          </div>
+          <div className="ag-hand-r">
+            <Handoff />
+          </div>
+        </section>
 
-            <h3 className="agents-h3">CLI — for agents with a shell</h3>
-            {NPM_PUBLISHED ? (
-              <>
-                <p>
-                  Results on stdout, everything else on stderr, <code>--json</code> on every command,
-                  exit codes 0 / 1 / 2. <code>get</code> prints the brief and nothing else, so it pipes.
-                </p>
-                <Block label="CLI commands" code={CLI_BLOCK} />
-              </>
-            ) : (
-              <p className="builder-gotcha">
-                <strong>The CLI lands with the npm release.</strong> Until then, the hosted MCP server
-                and plain HTTP above do everything it does.
-              </p>
-            )}
-          </section>
+        <section className="ag-sec" aria-labelledby="agents-manifesto">
+          <Head id="agents-manifesto" title="The manifesto" sub="Eight rules the library is built on." />
+          <ol className="ag-tenets">
+            {TENETS.map((t, i) => (
+              <li key={t.title}>
+                <span className="ag-n">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{t.title}</h3>
+                <p>{t.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-          <section className="builder-section" aria-labelledby="agents-file">
-            <h2 id="agents-file">Every file is a map</h2>
-            <p>
-              Each reference build is one HTML file that opens from disk. It starts with a header
-              comment written for the agent about to edit it — this is the real one from the fire
-              button:
-            </p>
-            <Exhibit />
-            <p>
-              Every top-level region carries <code>data-section</code> (<code>nav</code>,{" "}
-              <code>hero</code>, <code>features</code>, <code>pricing</code>, <code>footer</code>…),
-              and widgets worth lifting on their own carry <code>data-component</code>. The same
-              section list is published in the manifest, so an agent knows a page's structure before
-              it downloads a byte of it.
-            </p>
-          </section>
+        <section className="ag-sec" aria-labelledby="agents-file">
+          <Head id="agents-file" title="Every file is a map" sub="Each reference build is one HTML file that opens from disk, and starts with a header written for the agent about to edit it." />
+          <FileMap src={EXHIBIT_DEMO} name="fire-button.html" />
+          <ol className="ag-fm-points">
+            <li>
+              <span className="ag-n">01</span>
+              <b>Written for the agent.</b> The header names the tokens, the sections in order, what each script does and what breaks.
+            </li>
+            <li>
+              <span className="ag-n">02</span>
+              <b>Every region is marked.</b> Top-level regions carry <code>data-section</code>; widgets worth lifting carry <code>data-component</code>.
+            </li>
+            <li>
+              <span className="ag-n">03</span>
+              <b>Known before downloaded.</b> The same section list is in the manifest, so an agent knows the structure before it fetches a byte.
+            </li>
+          </ol>
+        </section>
 
-          <section className="builder-section" aria-labelledby="agents-endpoints">
-            <h2 id="agents-endpoints">Endpoints</h2>
-            <dl className="agents-endpoints">
-              <div><dt><a href="/SKILL.md">/SKILL.md</a></dt><dd>How to use the library, step by step. Start here.</dd></div>
-              <div><dt><a href="/prompts.json">/prompts.json</a></dt><dd>The manifest: every entry's metadata, stack, sections and URLs.</dd></div>
-              <div><dt>/p/&lt;slug&gt;.txt</dt><dd>One brief, raw, ready to paste.</dd></div>
-              <div><dt>/p/&lt;slug&gt;.json</dt><dd>The brief plus its metadata.</dd></div>
-              <div><dt><a href="/llms.txt">/llms.txt</a></dt><dd>A short index, per the llms.txt convention.</dd></div>
-              <div><dt>/demos/&lt;file&gt;.html</dt><dd>The reference builds. Static, CORS-open.</dd></div>
-            </dl>
-          </section>
-        </article>
+        <section className="ag-sec ag-sec--last" aria-labelledby="agents-endpoints">
+          <Head id="agents-endpoints" title="Endpoints" sub="Static, CORS-open, at the same URLs for every agent." />
+          <ul className="ag-ends">
+            {ENDPOINTS.map((e) => {
+              const inner = (
+                <>
+                  <code>{e.path}</code>
+                  <span>{e.does}</span>
+                  {e.href && <ArrowUpRight size={17} aria-hidden="true" />}
+                </>
+              );
+              return <li key={e.path}>{e.href ? <a href={e.href}>{inner}</a> : <div>{inner}</div>}</li>;
+            })}
+          </ul>
+        </section>
       </main>
     </div>
   );

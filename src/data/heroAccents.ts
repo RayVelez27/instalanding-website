@@ -195,4 +195,7 @@ export const HERO_ACCENTS: Record<string, string> = {
   "d:keycap-dashboard": "#80abfa",
   "d:studio-dashboard": "#ffab5c",
   "d:bento-dashboard": "#35fda2",
+  "d:energy-dashboard": "#8ca1ee",
+  "d:sentinel-dashboard": "#ff5c95",
+  "d:weather-dashboard": "#dead7c",
 };
