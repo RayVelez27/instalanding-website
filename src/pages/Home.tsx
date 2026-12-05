@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import SiteTopBar from "@/components/SiteTopBar";
 import { AgentPanel } from "@/components/AgentMode";
-import { ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS } from "@/lib/libraryItems";
+import { GAME_ITEMS, ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS } from "@/lib/libraryItems";
 import HomeHero from "@/components/HomeHero";
 import HomeFeature from "@/components/HomeFeature";
 import HomeRow from "@/components/HomeRow";
@@ -17,7 +17,7 @@ import { useSeo } from "@/hooks/useSeo";
  * agent a design."): describe a page and the best match shows beside it, live,
  * ready to copy for an agent or download (HomeHero); "Most Popular", one big
  * pick and two beside it; then one row per layer (pages, systems, motion,
- * products, videos, icons), four big cards in view that slide
+ * products, videos, games, icons), four big cards in view that slide
  * sideways, dealt at random per visit; the "Built for agents" band; and the
  * wordmark. Phones get the same story stacked, and the rows become swipe rows
  * with the next card peeking in.
@@ -160,6 +160,15 @@ const Home = () => {
           all="/videos"
           pool={VIDEO_ITEMS}
           noun="videos"
+          onCopied={say}
+        />
+        <HomeRow
+          id="games"
+          title="Games"
+          sub="Games you can play right here. Art, sound and every control in one file."
+          all="/games"
+          pool={GAME_ITEMS}
+          noun="games"
           onCopied={say}
         />
         <HomeRow

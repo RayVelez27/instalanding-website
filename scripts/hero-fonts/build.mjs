@@ -7,7 +7,7 @@ const raw = JSON.parse(fs.readFileSync(process.argv[3] ?? path.join(HERE, "fonts
 /** System and generic names: nothing to load */
 const GENERIC = new Set(["system-ui", "-apple-system", "blinkmacsystemfont", "segoe ui", "roboto", "helvetica", "helvetica neue", "arial", "sans-serif", "serif", "monospace", "cursive", "fantasy", "ui-sans-serif", "ui-serif", "ui-monospace", "ui-rounded", "georgia", "times new roman", "times", "courier new", "courier", "menlo", "monaco", "consolas", "sf mono", "sf pro display", "sf pro text", "dejavu sans mono", "apple color emoji", "segoe ui emoji", "noto color emoji", "inherit", "initial"]);
 /** Faces a file inlines under its own name, and the Google family they come from */
-const ALIAS = { cygeist: "Geist", orbitronui: "Orbitron", "chivo mono ds": "Chivo Mono" };
+const ALIAS = { cygeist: "Geist", orbitronui: "Orbitron", "chivo mono ds": "Chivo Mono", riveembeddedinter: "Inter" };
 /**
  * Families the site loads itself (src/index.css): never re-declared from an
  * item's stylesheet, or its weights would take over the site's own headings

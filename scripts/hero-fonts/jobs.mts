@@ -8,6 +8,7 @@ const { systems, systemCover } = await import(DATA + "systems.ts");
 const { videos } = await import(DATA + "videos.ts");
 const { products } = await import(DATA + "products.ts");
 const { iconSets } = await import(DATA + "icons.ts");
+const { games } = await import(DATA + "games.ts");
 const jobs = [
   ...feedPrompts.filter((p) => !p.youtube && p.thumbnail && p.demo).map((p) => ["p:" + p.slug, p.demo, p.thumbnail]),
   ...motions.map((m) => ["m:" + m.slug, m.demo, m.poster]),
@@ -15,6 +16,7 @@ const jobs = [
   ...videos.map((v) => ["v:" + v.slug, v.demo, v.thumbnail]),
   ...products.map((p) => ["d:" + p.slug, p.demo, p.thumbnail]),
   ...iconSets.map((s) => ["i:" + s.slug, s.demo, s.thumbnail]),
+  ...games.map((g) => ["g:" + g.slug, g.demo, g.thumbnail]),
 ];
 fs.writeFileSync(new URL("./jobs.json", import.meta.url), JSON.stringify(jobs));
 console.log(jobs.length, "items");

@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import BrandLogo from "@/components/BrandLogo";
 import { Link, useLocation } from "react-router-dom";
 import { builders } from "@/data/builders";
-import { Menu, Search, X } from "lucide-react";
+import { Box, Clapperboard, Gamepad2, Layers, LayoutGrid, Menu, Search, Shapes, Smile, Sparkles, X, type LucideIcon } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import SignupField from "@/components/SignupField";
 import { GithubIconLink } from "@/components/GithubButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import LibrarySearch from "@/components/LibrarySearch";
 import { AgentModeToggle } from "@/components/AgentMode";
-import { EVERYTHING } from "@/lib/libraryItems";
+import {
+  AVATAR_ITEMS, EVERYTHING, GAME_ITEMS, ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS,
+} from "@/lib/libraryItems";
 import { track } from "@/lib/track";
 
 /**
@@ -24,9 +26,13 @@ const NAV_LINKS: { to: string; label: string; soon?: boolean; isNew?: boolean }[
   { to: "/pages", label: "PAGES" },
   { to: "/systems", label: "SYSTEMS" },
   { to: "/motion", label: "MOTION" },
-  { to: "/videos", label: "VIDEOS", isNew: true },
-  { to: "/products", label: "PRODUCTS", isNew: true },
-  { to: "/icons", label: "ICONS", isNew: true },
+  { to: "/videos", label: "VIDEOS" },
+  // GAMES is the only tab with the NEW badge
+  { to: "/games", label: "GAMES", isNew: true },
+  { to: "/products", label: "PRODUCTS" },
+  { to: "/icons", label: "ICONS" },
+  // AVATARS is hidden, not removed: /avatars and /avatars/:slug still resolve. Restore this line to bring it back.
+  // { to: "/avatars", label: "AVATARS" },
   // E-COMM is hidden, not removed: /ecomm and /ecomm/:slug still resolve. Restore this line to bring it back.
   // { to: "/ecomm", label: "E-COMM", isNew: true },
   // WORLD is hidden, not removed: /world still resolves. Restore this line to bring it back.
@@ -63,6 +69,27 @@ const LinkedInLogo = ({ size }: { size: number }) => (
     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
   </svg>
 );
+
+/**
+ * The phone and tablet menu shows the library sections as colour tiles, each in
+ * its section banner's colours (the .route-banner--<tone> variables) with an
+ * icon and a count; every other link in NAV_LINKS becomes a chip under them.
+ * A section is a tile only while it is in NAV_LINKS, so hiding one there hides
+ * its tile too.
+ */
+const TILES: Record<string, { tone: string; Icon: LucideIcon; count: number }> = {
+  "/pages": { tone: "pages", Icon: LayoutGrid, count: PAGE_ITEMS.length },
+  "/systems": { tone: "systems", Icon: Layers, count: SYSTEM_ITEMS.length },
+  "/motion": { tone: "motion", Icon: Sparkles, count: MOTION_ITEMS.length },
+  "/videos": { tone: "videos", Icon: Clapperboard, count: VIDEO_ITEMS.length },
+  "/games": { tone: "games", Icon: Gamepad2, count: GAME_ITEMS.length },
+  "/products": { tone: "products", Icon: Box, count: PRODUCT_ITEMS.length },
+  "/icons": { tone: "icons", Icon: Shapes, count: ICON_ITEMS.length },
+  "/avatars": { tone: "avatars", Icon: Smile, count: AVATAR_ITEMS.length },
+};
+const MENU_TILES = NAV_LINKS.filter((l) => TILES[l.to]);
+const MENU_CHIPS = NAV_LINKS.filter((l) => !TILES[l.to]);
+const MENU_TOTAL = MENU_TILES.reduce((n, l) => n + TILES[l.to].count, 0);
 
 const SOCIALS = [
   { href: "https://x.com/pascowebdesigns", label: "Ray on X", Icon: XLogo },
@@ -131,8 +158,10 @@ const Sidebar = () => {
     if (to === "/systems") return location.pathname === to || location.pathname.startsWith("/systems/");
     if (to === "/motion") return location.pathname === to || location.pathname.startsWith("/motion/");
     if (to === "/products") return location.pathname === to || location.pathname.startsWith("/products/");
+    if (to === "/games") return location.pathname === to || location.pathname.startsWith("/games/");
     if (to === "/videos") return location.pathname === to || location.pathname.startsWith("/videos/");
     if (to === "/icons") return location.pathname === to || location.pathname.startsWith("/icons/");
+    if (to === "/avatars") return location.pathname === to || location.pathname.startsWith("/avatars/");
     if (to === "/ecomm") return location.pathname === to || location.pathname.startsWith("/ecomm/");
     return location.pathname === to;
   };
@@ -215,18 +244,59 @@ const Sidebar = () => {
         )}
       </nav>
 
-      {/* Mobile full-screen overlay */}
+      {/* Phones and tablets: the menu. Library tiles, the other pages as chips, a short footer */}
       {mobileMenuOpen && (
-        <div className="mobile-overlay">
+        <div className="mobile-overlay" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="mmenu-top">
+            <BrandMark />
+            <button className="mobile-overlay-close" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">
+              <X size={26} />
+            </button>
+          </div>
           <button
-            className="mobile-overlay-close"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Close menu"
+            type="button"
+            className="mmenu-search"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setSearchOpen(true);
+            }}
           >
-            <X size={28} />
+            <Search size={17} aria-hidden="true" />
+            <span>Search the library…</span>
           </button>
-          <ul className="mobile-overlay-nav">
-            {NAV_LINKS.map((link) => (
+          <div className="mmenu-label" aria-hidden="true">
+            <span>LIBRARY</span>
+            <span>{MENU_TOTAL} ITEMS</span>
+          </div>
+          <ul className={`mmenu-tiles${MENU_TILES.length % 2 ? " is-odd" : ""}`}>
+            {MENU_TILES.map((link) => {
+              const { tone, Icon, count } = TILES[link.to];
+              const on = isActive(link.to);
+              return (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    onClick={handleNavClick}
+                    className={`mmenu-tile route-banner--${tone}${on ? " is-active" : ""}`}
+                    aria-current={on ? "page" : undefined}
+                    aria-label={`${link.label}, ${count} ${count === 1 ? "item" : "items"}${link.isNew ? ", new" : ""}`}
+                  >
+                    <span className="mmenu-tile-meta">
+                      <span>
+                        {String(count).padStart(2, "0")}
+                        {link.isNew && <em> · NEW</em>}
+                        {link.soon && <em> · SOON</em>}
+                      </span>
+                      <Icon size={16} aria-hidden="true" />
+                    </span>
+                    <b>{link.label}</b>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <ul className="mmenu-chips">
+            {MENU_CHIPS.map((link) => (
               <li key={link.to}>
                 <Link
                   to={link.to}
@@ -234,20 +304,21 @@ const Sidebar = () => {
                     if (link.to === "/contact") track("contact_click", { from: "menu" });
                     handleNavClick();
                   }}
-                  className={isActive(link.to) ? "sidebar-nav-active" : undefined}
+                  className={isActive(link.to) ? "is-active" : undefined}
+                  aria-current={isActive(link.to) ? "page" : undefined}
                 >
                   {link.label}
-                  {link.soon && <span className="sidebar-nav-soon">SOON</span>}
-                  {link.isNew && <span className="sidebar-nav-new">NEW</span>}
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="mobile-overlay-agent">
-            <AgentModeToggle />
-          </div>
           <div className="mobile-overlay-bottom">
-            <Socials size={22} className="sidebar-socials sidebar-socials--overlay" />
+            <div className="mmenu-foot">
+              <div className="mobile-overlay-agent">
+                <AgentModeToggle />
+              </div>
+              <Socials size={18} className="sidebar-socials sidebar-socials--overlay" />
+            </div>
             <SignupField variant="overlay" />
           </div>
         </div>

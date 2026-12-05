@@ -33,7 +33,7 @@ const OpenWith = ({ kind, slug, title }: { kind: SheetKind; slug: string; title:
   return (
     <div className="openwith">
       <b>Open with your agent</b>
-      <small>It opens with this {kind === "icons" ? "icon set" : kind}'s prompt typed in. You review it and press send.</small>
+      <small>It opens with this {kind === "icons" ? "icon set" : kind === "avatar" ? "avatar" : kind}'s prompt typed in. You review it and press send.</small>
       <div className="openwith-grid">
         {AGENTS.map((a) =>
           a.link ? (

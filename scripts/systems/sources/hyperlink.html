@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>hyperlink</title>
+<style>
+@font-face {
+font-family: 'Boldone';
+  src: url('https://files.jcink.net/uploads2/leaptesting/Boldone.otf'); }
+@font-face {
+font-family: 'Starborn';
+src: url('https://files.jcink.net/uploads2/leaptesting/Starborn.otf'); }
+@font-face { font-family: 'Bubble'; src: url('https://files.jcink.net/uploads2/leaptesting/04B_30___TTF.ttf') format('truetype'); font-weight: normal; font-style: normal; }
+@font-face { font-family: 'Mario'; src: url('https://files.jcink.net/uploads2/leaptesting/Mario_Kart_DS.ttf') format('truetype'); font-weight: normal; font-style: normal; }
+@font-face { font-family: 'Dogica'; src: url('https://files.jcink.net/uploads2/leaptesting/dogicapixel.ttf') format('truetype'); font-weight: normal; font-style: normal; }
+@font-face { font-family: 'DogicaBold'; src: url('https://files.jcink.net/uploads2/leaptesting/dogicapixelbold.ttf') format('truetype'); font-weight: normal; font-style: normal; }
+body {
+  background-color:#ddd;
+  --bg1: #f9f9f9;
+  --bgInverse: #435e99;
+  --baseBlue: #87a8d4;
+  --darkBlue: #648ae3;
+  --basePink: #ffe0ef;
+  --darkPink: #f77779;
+  --baseGreen: #bce0d0;
+  --darkGreen: #63a88a;
+  --titleFont: 'Poppins', sans-serif;
+  --bodyFont: 'Inter', sans-serif;
+  --starFont: 'Starborn', sans-serif;
+  --bubblyFont: 'Boldone', sans-serif;
+  --titleFont: 'Bubble', sans-serif;
+  --subtitleFont: 'Mario', sans-serif;
+  --pixelFont: 'DogicaBold', sans-serif;
+
+  --height:580px;
+  --width:480px;
+  --borderRad:35px;
+  --borderWidth: 2px;
+  --render: url(https://images4.imgbox.com/c0/86/kIdf1bhg_o.png);
+}
+
+
+
+.hyp-window.affiliate {
+  box-sizing:border-box;
+  height:calc(31px * 3);
+  width:calc(88px * 3);
+  position:relative;
+  border-radius:0px;
+  font:8px / 10px var(--pixelFont);
+  text-transform:uppercase;
+  margin:50px auto 0;
+  box-shadow:
+    7px 7px 0px -4px var(--darkBlue),
+    7px 7px 0px -2px var(--bgInverse);
+}
+.hyp-window.affiliate .hyp-click {
+  bottom:-10px;
+  left:200px;
+    display:none;
+}
+.hyp-window.affiliate .hyp-window-top { padding:7px; }
+.hyp-window.affiliate .hyp-window-bot { padding:0px; }
+.hyp-aff, .hyp-aff2 {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  height:60px;
+  padding-top:1px;
+  gap:5px;
+  color:var(--bgInverse);
+  margin-left:9px;
+}
+.hyp-aff div { display:flex;gap:5px; }
+.hyp-aff div span { display:block;
+  border:solid var(--borderWidth) var(--bgInverse);
+  padding:4px;
+  background-color:var(--basePink);
+}
+.hyp-aff div span:nth-child(1) { background-color:var(--baseGreen); }
+.hyp-aff-load {
+  border:solid var(--borderWidth) var(--bgInverse);
+  padding:2px;
+  height:4px;
+  width:75px;
+  position:relative;
+  margin:2px 0px 4px 0px;
+}
+.hyp-aff-load div {
+  height:100%;
+  width:86%;
+  background-color:var(--darkPink);
+}
+.hyp-aff-load::before {
+  content:'';display:block;
+  position:absolute;z-index:1;
+  top:2px;
+  bottom:2px;
+  left:2px;
+  right:2px;
+  background:linear-gradient(to right,transparent 4px,var(--bg1) 4px 6px);
+  background-size:6px 6px;
+}
+.hyp-aff-render {
+  width:calc(481px * .65);
+  height:calc(718px * .65);
+  background:var(--render);
+  background-size:cover;
+  position:absolute;
+  z-index:10;
+  top:22px;
+  right:-200px;
+  transform:rotate(-30deg);
+}
+.hyp-aff-render2 {
+  width:calc(481px * .65);
+  height:calc(718px * .65);
+  background:var(--render);
+  background-size:cover;
+  position:absolute;
+  z-index:10;
+  top:-35px;
+  left:-270px;
+  transform:rotate(40deg);
+}
+
+
+
+
+
+.hyp-ad {
+
+  background-color:var(--baseBlue);
+  background:
+    linear-gradient(to top,transparent,rgba(240,240,240,.25)),
+    linear-gradient(to right,transparent 19px,rgba(240,240,240,.1) 19px),
+    linear-gradient(to bottom,transparent 19px,rgba(240,240,240,.1) 19px),
+    var(--baseBlue);
+  background-size:
+    100% 100%,
+    20px 20px,
+    20px 20px;
+  height:var(--height);
+  width:var(--width);
+  position:relative;
+  box-sizing:border-box;
+  padding:45px;
+  font:8px / 10px var(--pixelFont);
+  text-transform:uppercase;
+  color:var(--bgInverse);
+  border:solid var(--borderWidth);
+  border-radius:var(--borderRad);
+  corner-shape:squircle;
+}
+.hyp {
+  margin:50px auto;width:var(--width);height:var(--height);padding:45px;background:var(--bg1); }
+
+.hyp-render {
+  width:calc(481px * .65);
+  height:calc(718px * .65);
+  background:var(--render);
+  background-size:cover;
+  position:absolute;
+  z-index:10;
+  top:25px;
+  right:-45px;
+}
+.hyp-window {
+  border:solid var(--borderWidth) var(--bgInverse);
+  background-color:var(--bg1);
+  background:linear-gradient(to bottom,var(--darkBlue) 25px,var(--bg1) 25px);
+  border-radius:var(--borderRad);
+  corner-shape:squircle;
+  overflow:hidden;
+  position:absolute;
+  box-shadow:
+    7px 7px 0px -4px var(--darkBlue),
+    7px 7px 0px -2px var(--bgInverse);
+}
+.hyp-window-top {
+  border-bottom:solid var(--borderWidth) var(--bgInverse);
+  background-color:var(--darkBlue);
+  padding:7px 17px;
+  display:flex;justify-content:flex-end;
+  gap:7px;
+  color:var(--bg1);
+}
+.hyp-window-top i {
+  font-size:12px;
+}
+.hyp-window-top div { flex-grow:1;padding-top:1px; }
+.hyp-window-bot { padding:20px; }
+.hyp-folders {
+  position:absolute;
+  top:290px;
+  left:32px;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.hyp-folders div {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+.hyp-folders i { font-size:40px;color:var(--bg1);
+  -webkit-text-stroke: var(--borderWidth) var(--bgInverse); }
+
+
+
+.hyp-window.comp {
+  width:300px;
+  height:245px;
+  right:-23px;
+  top:175px;
+  background:linear-gradient(to bottom,var(--darkBlue) 25px,var(--bg1) 25px 35%,var(--darkPink));
+}
+.hyp-window.big {
+  top:55px;
+  top:-15px;
+  top:50px;
+  left:-30px;
+  width:305px;
+  z-index:1;
+}
+.hyp-window.sub {
+  position:relative;z-index:1;
+  top:330px;
+  max-width:fit-content;
+  left:-15px;
+}
+
+
+
+
+.hyp-name {
+  font:68px / 60px var(--titleFont);
+  text-transform:uppercase;
+  padding:15px 20px;
+  letter-spacing:3px;
+  color:var(--darkBlue);
+  -webkit-text-stroke: var(--borderWidth) var(--bgInverse);
+}
+.hyp-name div { font:51px / 50px var(--titleFont);letter-spacing:-2px;color:var(--bgInverse);color:var(--darkPink); }
+.hyp-name2 {
+  display:none;
+  border:solid var(--borderWidth) var(--bgInverse);
+  border-radius:var(--borderRad);
+  corner-shape:squircle;
+  max-width:fit-content;padding:20px;
+  margin:0px 0px 25px 25px;
+  background-color:var(--baseGreen);
+  box-shadow:
+    4px 4px 0px -2px var(--darkBlue),
+    4px 4px 0px var(--bgInverse);
+}
+.hyp-sub {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  margin:15px auto 0 auto;
+  gap:8px;
+}
+.hyp-sub div {
+  border:solid var(--borderWidth) var(--bgInverse);
+  padding:10px;
+  border-radius:var(--borderRad);
+  corner-shape:squircle;
+  background-color:var(--darkBlue);
+  color:var(--bg1);
+}
+.hyp-sub div:nth-child(1) { background-color:var(--darkPink); }
+.hyp-click {
+  font-size:50px;
+  position:absolute;
+  z-index:11;
+  -webkit-text-stroke: var(--borderWidth) var(--bgInverse);
+  color:var(--bg1);
+  bottom:39px;
+  left:135px;
+  transform:rotate(18deg);
+}
+
+
+
+/* =========================================================
+   EXPANSION — extra components & modules
+   ========================================================= */
+body { padding-bottom:80px; }
+body.hyp-still *, body.hyp-still *::before, body.hyp-still *::after { animation-play-state:paused !important; }
+
+/* ---------- ticker ---------- */
+.hyp-ticker {
+  margin:-8px -8px 0;
+  background:var(--darkBlue);
+  border-bottom:solid var(--borderWidth) var(--bgInverse);
+  box-shadow:0 4px 0 -2px var(--baseBlue);
+  color:var(--bg1);
+  font:8px / 10px var(--pixelFont);
+  text-transform:uppercase;
+  overflow:hidden;
+  white-space:nowrap;
+  padding:9px 0;
+}
+.hyp-ticker-track { display:inline-flex; animation:hyp-tick 30s linear infinite; }
+.hyp-ticker-track span { padding-right:40px; display:inline-flex; gap:8px; align-items:center; }
+.hyp-ticker-track i { color:var(--basePink); }
+
+/* ---------- showcase layout ---------- */
+.hyp-showcase {
+  width:1040px;
+  max-width:calc(100% - 20px);
+  margin:30px auto 0;
+  font:8px / 12px var(--pixelFont);
+  text-transform:uppercase;
+  color:var(--bgInverse);
+}
+.hyp-section-title {
+  font:30px / 1 var(--titleFont);
+  font-weight:normal;
+  color:var(--darkBlue);
+  -webkit-text-stroke:var(--borderWidth) var(--bgInverse);
+  letter-spacing:2px;
+  margin:70px 0 30px;
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  text-transform:uppercase;
+}
+.hyp-section-title span {
+  font:8px / 10px var(--pixelFont);
+  -webkit-text-stroke:0;
+  letter-spacing:0;
+  color:var(--bg1);
+  background:var(--darkPink);
+  border:solid var(--borderWidth) var(--bgInverse);
+  padding:6px 9px;
+  border-radius:20px;
+  corner-shape:squircle;
+}
+.hyp-grid { display:flex; flex-wrap:wrap; gap:35px 30px; justify-content:center; align-items:flex-start; }
+.hyp-window.mod { position:relative; flex-shrink:0; max-width:100%; box-sizing:border-box; }
+.hyp-window.mod .hyp-window-top i { cursor:pointer; transition:transform .15s; }
+.hyp-window.mod .hyp-window-top i:hover { transform:scale(1.3); }
+.hyp-window.mod .hyp-window-top div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hyp-window.mod.min .hyp-window-bot,
+.hyp-window.mod.min .hyp-menubar { display:none; }
+.hyp-window.pink { background:linear-gradient(to bottom,var(--darkPink) 25px,var(--bg1) 25px); }
+.hyp-window.pink .hyp-window-top { background-color:var(--darkPink); }
+.hyp-window.green { background:linear-gradient(to bottom,var(--darkGreen) 25px,var(--bg1) 25px); }
+.hyp-window.green .hyp-window-top { background-color:var(--darkGreen); }
+.hyp-window.wiggle { animation:hyp-wiggle .45s; }
+.hyp-window.flash { animation:hyp-flash .35s 2; }
+
+/* ---------- shared bits ---------- */
+.hyp-label { color:var(--darkPink); margin:0 0 7px; }
+.hyp-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+.hyp-row.end { justify-content:flex-end; margin:16px 0 0; }
+.hyp-row:last-child { margin-bottom:0; }
+.hyp-btn {
+  display:inline-flex;align-items:center;gap:6px;
+  border:solid var(--borderWidth) var(--bgInverse);
+  padding:8px 12px;
+  border-radius:14px;
+  corner-shape:squircle;
+  background:var(--darkBlue);
+  color:var(--bg1);
+  font:inherit;text-transform:inherit;
+  cursor:pointer;
+  box-shadow:3px 3px 0 var(--bgInverse);
+  transition:transform .12s, box-shadow .12s;
+}
+.hyp-btn:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--bgInverse); }
+.hyp-btn:active { transform:translate(3px,3px); box-shadow:0 0 0 var(--bgInverse); }
+.hyp-btn.pink { background:var(--darkPink); }
+.hyp-btn.green { background:var(--darkGreen); }
+.hyp-btn.light { background:var(--bg1); color:var(--bgInverse); }
+.hyp-btn.full { width:100%; justify-content:center; }
+.hyp-chip {
+  display:inline-block;
+  border:solid var(--borderWidth) var(--bgInverse);
+  padding:4px 7px;
+  background:var(--basePink);
+  color:var(--bgInverse);
+}
+.hyp-chip.g { background:var(--baseGreen); }
+.hyp-chip.b { background:var(--baseBlue); }
+.hyp-chip.w { background:var(--bg1); }
+.hyp-chip.dark { background:var(--bgInverse); color:var(--bg1); }
+[data-tip] { position:relative; cursor:help; }
+[data-tip]:hover::after {
+  content:attr(data-tip);
+  position:absolute;z-index:20;
+  bottom:calc(100% + 8px);left:50%;
+  transform:translateX(-50%);
+  background:var(--bgInverse);color:var(--bg1);
+  padding:5px 7px;white-space:nowrap;
+}
+.hyp-aff-load.full { width:auto; margin:0; }
+.hyp-aff-load.g div { background-color:var(--darkGreen); }
+.hyp-aff-load.b div { background-color:var(--darkBlue); }
+.hyp-input {
+  width:100%; box-sizing:border-box; min-width:0;
+  border:solid var(--borderWidth) var(--bgInverse);
+  background:var(--bg1);
+  padding:8px 10px;
+  font:inherit;text-transform:inherit;
+  color:var(--bgInverse);
+  border-radius:12px;
+  corner-shape:squircle;
+  outline:none;
+  box-shadow:inset 3px 3px 0 rgba(67,94,153,.12);
+}
+.hyp-input:focus { background:var(--basePink); }
+.hyp-input::placeholder { color:var(--baseBlue); }
+.hyp-scroll::-webkit-scrollbar { width:12px; }
+.hyp-scroll::-webkit-scrollbar-track { background:var(--bg1); border:solid var(--borderWidth) var(--bgInverse); }
+.hyp-scroll::-webkit-scrollbar-thumb { background:var(--darkPink); border:solid var(--borderWidth) var(--bgInverse); }
+@supports not selector(::-webkit-scrollbar) {
+  .hyp-scroll { scrollbar-color:var(--darkPink) var(--basePink); scrollbar-width:thin; }
+}
+
+/* ---------- desktop ---------- */
+.hyp-desktop {
+  background:
+    linear-gradient(to top,transparent,rgba(240,240,240,.25)),
+    linear-gradient(to right,transparent 19px,rgba(240,240,240,.1) 19px),
+    linear-gradient(to bottom,transparent 19px,rgba(240,240,240,.1) 19px),
+    var(--baseBlue);
+  background-size:100% 100%,20px 20px,20px 20px;
+  border:solid var(--borderWidth) var(--bgInverse);
+  border-radius:var(--borderRad);
+  corner-shape:squircle;
+  position:relative;
+  overflow:hidden;
+  min-height:300px;
+  padding:35px;
+  box-sizing:border-box;
+  display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;
+  box-shadow:7px 7px 0px -4px var(--darkBlue),7px 7px 0px -2px var(--bgInverse);
+}
+.hyp-desk { display:grid; grid-template-columns:repeat(4,80px); gap:22px 14px; position:relative; z-index:2; }
+.hyp-desk div { display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center; user-select:none; }
+.hyp-desk i { font-size:40px;color:var(--bg1); -webkit-text-stroke:var(--borderWidth) var(--bgInverse); transition:transform .15s; }
+.hyp-desk div:nth-child(3n+2) i { color:var(--basePink); }
+.hyp-desk div:nth-child(3n) i { color:var(--baseGreen); }
+.hyp-desk span { padding:2px 4px; }
+.hyp-desk div:hover i { transform:translateY(-3px) rotate(-4deg); }
+.hyp-desk div.sel span { background:var(--darkBlue); color:var(--bg1); outline:dashed 2px var(--bgInverse); }
+.hyp-sticky {
+  width:160px;
+  padding:28px 14px 16px;
+  background:var(--basePink);
+  border:solid var(--borderWidth) var(--bgInverse);
+  transform:rotate(4deg);
+  position:relative;z-index:2;
+  box-shadow:4px 4px 0 var(--bgInverse);
+  line-height:15px;
+  margin-top:10px;
+}
+.hyp-sticky::before {
+  content:'';position:absolute;
+  top:-11px;left:50%;
+  width:60px;height:18px;
+  transform:translateX(-50%) rotate(-4deg);
+  background:rgba(188,224,208,.9);
+  border:solid var(--borderWidth) var(--bgInverse);
+}
+.hyp-sticky b { display:block; color:var(--darkPink); font-weight:normal; margin-bottom:6px; }
+.hyp-sticky s { opacity:.55; }
+.hyp-desk-render {
+  position:absolute;z-index:1;
+  right:30px;bottom:-200px;
+  width:calc(481px * .6);
+  height:calc(718px * .6);
+  background:var(--render);
+  background-size:cover;
+  pointer-events:none;
+}
+
+/* ---------- music player ---------- */
+.hyp-music { display:flex; gap:14px; align-items:center; }
+.hyp-music-art {
+  width:80px;height:80px;flex-shrink:0;
+  border:solid var(--borderWidth) var(--bgInverse);
+  border-radius:20px;corner-shape:squircle;
+  background:var(--render) center 12% / 170% no-repeat, linear-gradient(135deg,var(--basePink),var(--baseGreen));
+  box-shadow:4px 4px 0 -2px var(--darkBlue),4px 4px 0 var(--bgInverse);
+}
+.hyp-music-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:7px; }
+.hyp-music-head { display:flex; justify-content:space-between; align-items:flex-end; color:var(--darkPink); }
+.hyp-marquee { overflow:hidden; white-space:nowrap; color:var(--darkBlue); }
+.hyp-marquee span { display:inline-block; padding-left:100%; animation:hyp-marq 9s linear infinite; }
+.hyp-music-time { display:flex; justify-content:space-between; color:var(--baseBlue); }
+.hyp-music-ctrl { display:flex; justify-content:center; align-items:center; gap:18px; margin-top:16px; }
+.hyp-music-ctrl i { font-size:16px; cursor:pointer; }
+.hyp-music-ctrl .play {
+  width:36px;height:36px;
+  display:grid;place-items:center;
+  border:solid var(--borderWidth) var(--bgInverse);
+  border-radius:50%;
+  background:var(--darkPink);color:var(--bg1);
+  box-shadow:3px 3px 0 var(--bgInverse);
+  cursor:pointer;
+}
+.hyp-music-ctrl .play:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--bgInverse); }
+.hyp-music-ctrl .on { color:var(--darkPink); }
+.hyp-eq { display:flex; gap:2px; align-items:flex-end; height:14px; }
+.hyp-eq span { width:3px; height:100%; background:var(--darkPink); border:1px solid var(--bgInverse); box-sizing:border-box; animation:hyp-eq .7s ease-in-out infinite alternate; }
+.hyp-eq span:nth-child(2) { animation-delay:-.3s; background:var(--darkBlue); }
+.hyp-eq span:nth-child(3) { animation-delay:-.5s; background:var(--darkGreen); }
+.hyp-eq span:nth-child(4) { animation-delay:-.15s; }
+.hyp-music.paused .hyp-eq span,
+.hyp-music.paused .hyp-marquee span { animation-play-state:paused; }
+
+/* ---------- chat ---------- */
+.hyp-chat { height:175px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-right:8px; }
+.hyp-msg { max-width:78%; align-self:flex-start; }
+.hyp-msg b { display:block; font-weight:normal; color:var(--darkPink); margin:0 0 4px 4px; }
+.hyp-msg p {
+  margin:0;
+  border:solid var(--borderWidth) var(--bgInverse);
+  background:var(--baseGreen);
+  padding:8px 10px;
+  border-radius:14px 14px 14px 2px;
+  word-break:break-word;
+}
+.hyp-msg.me { align-self:flex-end; }
+.hyp-msg.me b { text-align:right; margin:0 4px 4px 0; color:var(--darkBlue); }
+.hyp-msg.me p { background:var(--basePink); border-radius:14px 14px 2px 14px; }
+.hyp-typing { display:flex; gap:4px; border:solid var(--borderWidth) var(--bgInverse); background:var(--baseGreen); padding:9px 10px; border-radius:14px 14px 14px 2px; align-self:flex-start; }
+.hyp-typing span { width:5px;height:5px;background:var(--bgInverse); animation:hyp-bounce .9s infinite; }
+.hyp-typing span:nth-child(2) { animation-delay:.15s; }
+.hyp-typing span:nth-child(3) { animation-delay:.3s; }
+.hyp-chat-input { display:flex; gap:6px; margin-top:12px; }
+.hyp-chat-input .hyp-btn { padding:8px 10px; }
+
+/* ---------- profile ---------- */
+.hyp-profile { display:flex; gap:14px; }
+.hyp-avatar {
+  width:92px;height:118px;flex-shrink:0;
+  position:relative;
+  border:solid var(--borderWidth) var(--bgInverse);
+  border-radius:20px;corner-shape:squircle;
+  background:
+    var(--render) center 6% / 200% no-repeat,
+    linear-gradient(to right,transparent 9px,rgba(240,240,240,.35) 9px) 0 0 / 10px 10px,
+    var(--baseGreen);
+  box-shadow:4px 4px 0 -2px var(--darkBlue),4px 4px 0 var(--bgInverse);
+}
+.hyp-lv { position:absolute; left:-2px; bottom:8px; background:var(--darkPink); color:var(--bg1); border:solid var(--borderWidth) var(--bgInverse); padding:3px 5px; }
+.hyp-profile-info { flex:1; display:flex; flex-direction:column; gap:7px; min-width:0; }
+.hyp-profile-name { font:22px / 20px var(--titleFont); color:var(--darkPink); -webkit-text-stroke:1.5px var(--bgInverse); letter-spacing:1px; }
+.hyp-profile-sub { color:var(--baseBlue); margin-bottom:2px; }
+.hyp-stat { display:grid; grid-template-columns:28px 1fr; align-items:center; gap:6px; }
+
+/* ---------- alert ---------- */
+.hyp-alert { display:flex; gap:14px; align-items:center; line-height:14px; }
+.hyp-alert i { font-size:46px; color:var(--basePink); -webkit-text-stroke:var(--borderWidth) var(--bgInverse); animation:hyp-blink 1.2s steps(2) infinite; }
+
+/* ---------- notepad ---------- */
+.hyp-menubar { display:flex; gap:14px; padding:6px 20px; border-bottom:solid var(--borderWidth) var(--bgInverse); background:var(--basePink); }
+.hyp-menubar span { cursor:pointer; }
+.hyp-menubar span:hover { color:var(--darkPink); }
+.hyp-notepad {
+  height:190px; overflow-y:auto; padding-right:8px;
+  line-height:18px;
+  background:repeating-linear-gradient(to bottom,transparent 0 17px,rgba(135,168,212,.35) 17px 18px);
+  background-attachment:local;
+}
+.hyp-notepad ol { margin:0; padding:0; list-style:none; counter-reset:rule; }
+.hyp-notepad li { counter-increment:rule; padding-left:26px; position:relative; }
+.hyp-notepad li::before { content:counter(rule,decimal-leading-zero); position:absolute; left:0; color:var(--darkPink); }
+.hyp-notepad .caret { display:inline-block; width:6px; height:10px; background:var(--bgInverse); vertical-align:middle; animation:hyp-blink 1s steps(2) infinite; }
+
+/* ---------- calendar ---------- */
+.hyp-cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.hyp-cal-head span { font:15px / 1 var(--subtitleFont); color:var(--darkBlue); -webkit-text-stroke:1px var(--bgInverse); letter-spacing:1px; }
+.hyp-cal-head i { font-size:14px; cursor:pointer; border:solid var(--borderWidth) var(--bgInverse); padding:3px; background:var(--basePink); }
+.hyp-cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+.hyp-cal span { padding:5px 0; border:solid var(--borderWidth) transparent; }
+.hyp-cal .dow { color:var(--darkPink); }
+.hyp-cal .off { opacity:.3; }
+.hyp-cal .ev { background:var(--basePink); border-color:var(--bgInverse); cursor:help; }
+.hyp-cal .ev2 { background:var(--baseGreen); border-color:var(--bgInverse); cursor:help; }
+.hyp-cal .today { background:var(--darkBlue); color:var(--bg1); border-color:var(--bgInverse); }
+
+/* ---------- staff ---------- */
+.hyp-staff { display:flex; flex-direction:column; gap:8px; }
+.hyp-staff-row {
+  display:flex; align-items:center; gap:10px;
+  border:solid var(--borderWidth) var(--bgInverse);
+  padding:6px 12px 6px 6px;
+  border-radius:16px; corner-shape:squircle;
+  background:var(--bg1);
+}
+.hyp-staff-row:nth-child(2n) { background:var(--basePink); }
+.hyp-staff-ava { width:30px;height:30px;flex-shrink:0;border:solid var(--borderWidth) var(--bgInverse);border-radius:50%;background:var(--render) center 4% / 260% no-repeat,var(--baseGreen); }
+.hyp-staff-row:nth-child(2) .hyp-staff-ava { background-color:var(--baseBlue); background-position:30% 4%; }
+.hyp-staff-row:nth-child(3) .hyp-staff-ava { background-color:var(--darkPink); background-position:70% 4%; }
+.hyp-staff-row:nth-child(4) .hyp-staff-ava { background-color:var(--bg1); }
+.hyp-staff-info { flex:1; }
+.hyp-staff-info small { display:block; color:var(--darkPink); margin-top:3px; font-size:8px; }
+.hyp-dot { width:6px;height:6px;border:solid var(--borderWidth) var(--bgInverse);border-radius:50%;background:var(--darkGreen); }
+.hyp-dot.busy { background:var(--darkPink); }
+.hyp-dot.off { background:var(--bg1); }
+
+/* ---------- stats ---------- */
+.hyp-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.hyp-stats > div {
+  border:solid var(--borderWidth) var(--bgInverse);
+  border-radius:20px; corner-shape:squircle;
+  padding:12px;
+  background:var(--basePink);
+  display:flex; flex-direction:column; gap:7px;
+}
+.hyp-stats > div:nth-child(2) { background:var(--baseGreen); }
+.hyp-stats > div:nth-child(3) { background:var(--bg1); }
+.hyp-stats > div:nth-child(4) { background:var(--baseBlue); }
+.hyp-stats strong { font:24px / 1 var(--titleFont); font-weight:normal; color:var(--bg1); -webkit-text-stroke:var(--borderWidth) var(--bgInverse); }
+.hyp-stats i { font-size:14px; }
+
+/* ---------- threads ---------- */
+.hyp-threads { display:flex; flex-direction:column; }
+.hyp-thread { display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:dashed var(--borderWidth) var(--baseBlue); }
+.hyp-thread:first-child { padding-top:0; }
+.hyp-thread:last-child { border:none; padding-bottom:0; }
+.hyp-thread > i { font-size:24px; color:var(--basePink); -webkit-text-stroke:var(--borderWidth) var(--bgInverse); }
+.hyp-thread:nth-child(2n) > i { color:var(--baseGreen); }
+.hyp-thread > div { flex:1; min-width:0; }
+.hyp-thread a { color:var(--darkBlue); text-decoration:none; }
+.hyp-thread a:hover { color:var(--darkPink); }
+.hyp-thread small { display:block; color:var(--darkPink); margin-top:3px; font-size:8px; }
+.hyp-thread em { font-style:normal; background:var(--baseGreen); border:solid var(--borderWidth) var(--bgInverse); padding:3px 5px; }
+
+/* ---------- tabs ---------- */
+.hyp-tabs { display:flex; flex-wrap:wrap; }
+.hyp-tabs > input { display:none; }
+.hyp-tabs > label {
+  padding:7px 12px;
+  border:solid var(--borderWidth) var(--bgInverse);
+  border-bottom-color:transparent;
+  border-radius:12px 12px 0 0;
+  margin-right:4px;
+  background:var(--baseBlue);
+  background-clip:padding-box;
+  color:var(--bg1);
+  cursor:pointer;
+  position:relative; top:2px; z-index:1;
+}
+.hyp-tabs > input:checked + label { background:var(--bg1); background-clip:border-box; border-bottom-color:var(--bg1); color:var(--bgInverse); }
+.hyp-tab-panels {
+  flex-basis:100%;
+  border:solid var(--borderWidth) var(--bgInverse);
+  padding:14px;
+  background:var(--bg1);
+  border-radius:0 14px 14px 14px;
+  min-height:96px;
+  line-height:14px;
+}
+.hyp-tab-panels > div { display:none; }
+.hyp-tab-panels b { color:var(--darkPink); font-weight:normal; }
+#gt1:checked ~ .hyp-tab-panels > div:nth-child(1),
+#gt2:checked ~ .hyp-tab-panels > div:nth-child(2),
+#gt3:checked ~ .hyp-tab-panels > div:nth-child(3) { display:block; animation:hyp-pop .25s; }
+
+/* ---------- login ---------- */
+.hyp-login-head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.hyp-login-head i { font-size:30px; color:var(--basePink); -webkit-text-stroke:var(--borderWidth) var(--bgInverse); }
+.hyp-field { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+.hyp-check { display:flex; align-items:center; gap:8px; cursor:pointer; margin:4px 0 14px; }
+.hyp-check input {
+  appearance:none;-webkit-appearance:none;
+  width:14px;height:14px;margin:0;
+  border:solid var(--borderWidth) var(--bgInverse);
+  background:var(--bg1);
+  display:grid;place-items:center;cursor:pointer;
+}
+.hyp-check input:checked { background:var(--darkPink); }
+.hyp-check input:checked::after { content:''; width:4px; height:4px; background:var(--bg1); }
+
+/* ---------- settings ---------- */
+.hyp-toggle { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:dashed var(--borderWidth) var(--baseBlue); cursor:pointer; }
+.hyp-toggle input {
+  appearance:none;-webkit-appearance:none;
+  width:34px;height:18px;margin:0;
+  border:solid var(--borderWidth) var(--bgInverse);
+  border-radius:20px;
+  background:var(--basePink);
+  position:relative;cursor:pointer;
+  transition:background .2s;
+  box-sizing:border-box;
+}
+.hyp-toggle input::after {
+  content:'';position:absolute;
+  top:0;left:0;
+  width:10px;height:10px;
+  border:solid var(--borderWidth) var(--bgInverse);
+  border-radius:50%;
+  background:var(--bg1);
+  transition:left .2s;
+}
+.hyp-toggle input:checked { background:var(--darkGreen); }
+.hyp-toggle input:checked::after { left:16px; }
+.hyp-range-wrap { padding:12px 0 6px; border-bottom:dashed var(--borderWidth) var(--baseBlue); }
+.hyp-range-wrap > div { display:flex; justify-content:space-between; }
+.hyp-range {
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:12px;margin:10px 0 4px;
+  border:solid var(--borderWidth) var(--bgInverse);
+  background:linear-gradient(to right,var(--darkPink) var(--v,60%),var(--bg1) var(--v,60%));
+  box-sizing:border-box;
+}
+.hyp-range::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:20px; border:solid var(--borderWidth) var(--bgInverse); background:var(--darkBlue); cursor:pointer; }
+.hyp-range::-moz-range-thumb { width:10px; height:16px; border:solid var(--borderWidth) var(--bgInverse); border-radius:0; background:var(--darkBlue); cursor:pointer; }
+.hyp-swatches { display:flex; gap:12px; margin-top:6px; }
+.hyp-swatches label { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; }
+.hyp-swatches input { display:none; }
+.hyp-swatches span { width:26px; height:26px; border:solid var(--borderWidth) var(--bgInverse); border-radius:9px; corner-shape:squircle; background:var(--c); transition:transform .15s, box-shadow .15s; }
+.hyp-swatches input:checked + span { box-shadow:0 0 0 2px var(--bg1),0 0 0 4px var(--darkPink); transform:rotate(-8deg); }
+
+/* ---------- installer ---------- */
+.hyp-install { display:flex; gap:14px; align-items:center; margin-bottom:14px; }
+.hyp-install i { font-size:40px; color:var(--baseGreen); -webkit-text-stroke:var(--borderWidth) var(--bgInverse); animation:hyp-bob 1s ease-in-out infinite alternate; }
+.hyp-install-pct { font:22px / 1 var(--subtitleFont); color:var(--darkPink); -webkit-text-stroke:1px var(--bgInverse); margin-bottom:6px; }
+.hyp-install #instLog { color:var(--baseBlue); }
+.hyp-blocks { display:flex; gap:3px; border:solid var(--borderWidth) var(--bgInverse); padding:3px; }
+.hyp-blocks span { flex:1; height:12px; transition:background .1s; }
+.hyp-blocks span.on { background:var(--darkGreen); }
+.hyp-blocks span.on:nth-child(3n) { background:var(--darkBlue); }
+
+/* ---------- 88x31 buttons ---------- */
+.hyp-88 {
+  width:88px;height:31px;box-sizing:border-box;
+  border:solid var(--borderWidth) var(--bgInverse);
+  display:flex;align-items:center;gap:5px;
+  padding:0 5px;
+  font:8px / 8px var(--pixelFont);
+  overflow:hidden;position:relative;
+  text-decoration:none;color:var(--bgInverse);
+  transition:transform .12s;
+}
+.hyp-88:hover { transform:translateY(-2px); }
+.hyp-88.v1 {
+  background:
+    linear-gradient(to right,transparent 5px,rgba(240,240,240,.25) 5px) 0 0 / 6px 6px,
+    linear-gradient(to bottom,transparent 5px,rgba(240,240,240,.25) 5px) 0 0 / 6px 6px,
+    var(--baseBlue);
+}
+.hyp-88.v1 b { font:12px / 1 var(--titleFont); font-weight:normal; color:var(--bg1); -webkit-text-stroke:1px var(--bgInverse); }
+.hyp-88.v2 { background:var(--basePink); }
+.hyp-88.v2 i { font-size:16px; color:var(--darkPink); -webkit-text-stroke:1px var(--bgInverse); animation:hyp-beat .8s infinite; }
+.hyp-88.v3 { background:linear-gradient(to right,var(--baseGreen) 55%,var(--darkGreen)); }
+.hyp-88.v3 em { position:absolute; right:-4px; top:-2px; width:40px; height:60px; background:var(--render) center top / cover; }
+.hyp-88.v4 { background:var(--darkBlue); color:var(--bg1); padding:0; white-space:nowrap; }
+.hyp-88.v4 span { display:inline-block; padding-left:100%; animation:hyp-marq 5s linear infinite; }
+
+/* ---------- taskbar ---------- */
+.hyp-taskbar {
+  position:fixed;left:0;right:0;bottom:0;z-index:99;
+  height:46px;box-sizing:border-box;
+  background:var(--darkBlue);
+  border-top:solid var(--borderWidth) var(--bgInverse);
+  box-shadow:0 -4px 0 -2px var(--baseBlue);
+  display:flex;align-items:center;gap:8px;
+  padding:0 10px;
+  font:8px / 10px var(--pixelFont);
+  text-transform:uppercase;
+  color:var(--bg1);
+}
+.hyp-start { padding:7px 11px; box-shadow:2px 2px 0 var(--bgInverse); }
+.hyp-start i { font-size:13px; }
+.hyp-task-items { flex:1; display:flex; gap:6px; overflow-x:auto; min-width:0; }
+.hyp-task-item {
+  border:solid var(--borderWidth) var(--bgInverse);
+  background:var(--bg1); color:var(--bgInverse);
+  padding:6px 9px;
+  border-radius:10px; corner-shape:squircle;
+  display:flex; gap:5px; align-items:center;
+  white-space:nowrap; cursor:pointer;
+  font:inherit; text-transform:inherit;
+  animation:hyp-pop .25s;
+}
+.hyp-task-item:hover { background:var(--basePink); }
+.hyp-tray {
+  display:flex; gap:9px; align-items:center;
+  border:solid var(--borderWidth) var(--bgInverse);
+  background:var(--bgInverse);
+  padding:6px 10px;
+  border-radius:10px; corner-shape:squircle;
+}
+.hyp-tray i { font-size:12px; }
+.hyp-window.hyp-startmenu { position:fixed; left:10px; bottom:58px; width:220px; z-index:120; display:none; font:8px / 10px var(--pixelFont); text-transform:uppercase; color:var(--bgInverse); }
+.hyp-window.hyp-startmenu.open { display:block; animation:hyp-pop .2s; }
+.hyp-window.hyp-startmenu .hyp-window-bot { padding:10px; }
+.hyp-window.hyp-startmenu .hyp-window-top i { cursor:pointer; }
+.hyp-menu-head { font:16px / 1 var(--titleFont); color:var(--darkPink); -webkit-text-stroke:1px var(--bgInverse); padding:6px 8px 10px; }
+.hyp-menu { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+.hyp-menu li { display:flex; gap:8px; align-items:center; padding:7px 8px; cursor:pointer; border:solid var(--borderWidth) transparent; border-radius:10px; }
+.hyp-menu li:hover { background:var(--basePink); border-color:var(--bgInverse); }
+.hyp-menu li i { font-size:14px; }
+.hyp-menu hr { border:none; border-top:dashed var(--borderWidth) var(--baseBlue); margin:4px 0; width:100%; }
+
+/* ---------- toasts ---------- */
+.hyp-toasts { position:fixed; right:20px; bottom:66px; z-index:110; display:flex; flex-direction:column; gap:14px; align-items:flex-end; font:8px / 12px var(--pixelFont); text-transform:uppercase; color:var(--bgInverse); }
+.hyp-window.toast { width:240px; animation:hyp-pop .25s; }
+.hyp-window.toast.out { animation:hyp-out .3s forwards; }
+.hyp-window.toast .hyp-window-bot { padding:14px 18px; }
+.hyp-toast-body { display:flex; gap:10px; align-items:center; }
+.hyp-toast-body i { font-size:22px; color:var(--basePink); -webkit-text-stroke:var(--borderWidth) var(--bgInverse); flex-shrink:0; }
+
+/* ---------- shutdown ---------- */
+.hyp-shutdown {
+  position:fixed; inset:0; z-index:200;
+  background:var(--bgInverse);
+  display:none; flex-direction:column; align-items:center; justify-content:center; gap:20px;
+  text-align:center; cursor:pointer;
+  font:8px / 12px var(--pixelFont); text-transform:uppercase; color:var(--baseBlue);
+}
+.hyp-shutdown.on { display:flex; animation:hyp-pop .3s; }
+.hyp-shutdown div { font:34px / 40px var(--titleFont); color:var(--darkPink); -webkit-text-stroke:var(--borderWidth) var(--bg1); letter-spacing:2px; }
+
+.hyp-footer { text-align:center; margin:70px 0 20px; color:var(--baseBlue); font:8px / 12px var(--pixelFont); text-transform:uppercase; }
+.hyp-footer i { color:var(--darkPink); }
+
+/* ---------- keyframes ---------- */
+@keyframes hyp-tick { to { transform:translateX(-50%); } }
+@keyframes hyp-marq { from { transform:translateX(0); } to { transform:translateX(-100%); } }
+@keyframes hyp-eq { from { height:20%; } to { height:100%; } }
+@keyframes hyp-bounce { 0%,60%,100% { transform:translateY(0); } 30% { transform:translateY(-4px); } }
+@keyframes hyp-blink { 50% { opacity:0; } }
+@keyframes hyp-bob { to { transform:translateY(4px); } }
+@keyframes hyp-beat { 0%,100% { transform:scale(1); } 30% { transform:scale(1.25); } }
+@keyframes hyp-pop { from { transform:scale(.9); opacity:0; } to { transform:scale(1); opacity:1; } }
+@keyframes hyp-out { to { transform:translateX(30px); opacity:0; } }
+@keyframes hyp-wiggle { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-2deg); } 50% { transform:rotate(2deg); } 75% { transform:rotate(-1deg); } }
+@keyframes hyp-flash { 50% { transform:scale(1.03); } }
+
+@media (max-width:600px) {
+  .hyp-desk { grid-template-columns:repeat(3,80px); }
+  .hyp-section-title { font-size:22px; flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TICKER ================= -->
+<div class="hyp-ticker"><div class="hyp-ticker-track">
+  <span><i class="ph-fill ph-star"></i>now accepting applications</span>
+  <span><i class="ph-fill ph-star"></i>anime + real life faceclaims</span>
+  <span><i class="ph-fill ph-star"></i>no word counts, ever</span>
+  <span><i class="ph-fill ph-star"></i>plot event: glitch week</span>
+  <span><i class="ph-fill ph-star"></i>join our discord</span>
+  <span><i class="ph-fill ph-star"></i>now accepting applications</span>
+  <span><i class="ph-fill ph-star"></i>anime + real life faceclaims</span>
+  <span><i class="ph-fill ph-star"></i>no word counts, ever</span>
+  <span><i class="ph-fill ph-star"></i>plot event: glitch week</span>
+  <span><i class="ph-fill ph-star"></i>join our discord</span>
+</div></div>
+
+<!-- ================= ORIGINAL (unchanged) ================= -->
+<div class="hyp-window affiliate">
+  <div class="hyp-aff-render"></div>
+  <div class="hyp-aff-render2"></div>
+  <div class="hyp-window-top"><div>hyperlink_affiliate.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+  <div class="hyp-window-bot"><div class="hyp-aff">join our sandbox forum?
+    <div><span>accept</span><span>decline</span></div></div></div></div>
+
+<div class="hyp-window affiliate" style="width:280px;height:90px;">
+  <div class="hyp-aff-render"></div>
+  <div class="hyp-aff-render2"></div>
+  <div class="hyp-window-top"><div>startup_hyperlink.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+  <div class="hyp-window-bot"><div class="hyp-aff2">
+    visiting hyperlink forum...
+    <div class="hyp-aff-load"><div></div></div>
+    </div></div></div>
+
+
+
+
+<div class="hyp"><div class="hyp-ad">
+  <div class="hyp-render"></div>
+
+  <div class="hyp-window" style="display:none;">
+    <div class="hyp-window-top"><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+    <div class="hyp-window-bot">meow</div></div>
+
+  <i class="ph-fill ph-cursor hyp-click"></i>
+
+
+
+  <div class="hyp-window big">
+    <div class="hyp-window-top"><div>hyperlink.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+    <div class="hyp-window-bot">
+      <div class="hyp-name"><div>hyper</div>link</div>
+    </div></div>
+
+  <div class="hyp-window comp">
+    <div class="hyp-window-top"><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+    <div class="hyp-window-bot"></div></div>
+
+  <div class="hyp-window sub">
+    <div class="hyp-window-top"><div>hyperlink_invite.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+    <div class="hyp-window-bot">looking for a new<br>sandbox roleplay forum?<div class="hyp-sub"><div>accept invite</div><div>decline invite</div></div></div></div>
+
+
+
+  <div class="hyp-folders">
+    <div><i class="ph-fill ph-palette"></i>anime</div>
+    <div><i class="ph-fill ph-user"></i>real life</div>
+  </div>
+
+  </div></div>
+
+<!-- ================= EXPANSION ================= -->
+<div class="hyp-showcase">
+
+  <!-- ---------- DESKTOP ---------- -->
+  <h2 class="hyp-section-title" id="secDesktop">desktop<span>icons + notes</span></h2>
+  <div class="hyp-desktop">
+    <div class="hyp-desk">
+      <div data-open="anime board"><i class="ph-fill ph-palette"></i><span>anime</span></div>
+      <div data-open="real life board"><i class="ph-fill ph-user"></i><span>real life</span></div>
+      <div data-open="original characters"><i class="ph-fill ph-users-three"></i><span>ocs</span></div>
+      <div data-open="wanted ads"><i class="ph-fill ph-star"></i><span>wanted</span></div>
+      <div data-open="rules.txt"><i class="ph-fill ph-file-text"></i><span>rules.txt</span></div>
+      <div data-open="discord"><i class="ph-fill ph-chat-circle-dots"></i><span>discord</span></div>
+      <div data-open="playlist"><i class="ph-fill ph-music-notes"></i><span>playlist</span></div>
+      <div data-open="recycle bin (it's empty!)"><i class="ph-fill ph-trash"></i><span>bin</span></div>
+    </div>
+    <div class="hyp-sticky">
+      <b>to-do:</b>
+      <s>- make a character</s><br>
+      - post intro<br>
+      - find a plot<br>
+      - claim a fc<br>
+      - have fun &lt;3
+    </div>
+    <div class="hyp-desk-render"></div>
+    <i class="ph-fill ph-cursor hyp-click" style="left:auto;right:300px;bottom:30px;"></i>
+  </div>
+
+  <!-- ---------- WINDOWS ---------- -->
+  <h2 class="hyp-section-title" id="secWindows">windows<span>media + chat</span></h2>
+  <div class="hyp-grid">
+
+    <!-- music -->
+    <div class="hyp-window mod" id="winMusic" style="width:310px;">
+      <div class="hyp-window-top"><div>hyperlink_radio.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-music" id="hypMusic">
+          <div class="hyp-music-art"></div>
+          <div class="hyp-music-info">
+            <div class="hyp-music-head">now playing<div class="hyp-eq"><span></span><span></span><span></span><span></span></div></div>
+            <div class="hyp-marquee"><span id="musTitle">sandbox_theme.mp3 - hyperlink ost</span></div>
+            <div class="hyp-aff-load full"><div id="musBar" style="width:0%"></div></div>
+            <div class="hyp-music-time"><span id="musCur">00:00</span><span id="musDur">03:51</span></div>
+          </div>
+        </div>
+        <div class="hyp-music-ctrl">
+          <i class="ph-bold ph-shuffle" id="musShuf"></i>
+          <i class="ph-fill ph-skip-back" id="musPrev"></i>
+          <div class="play" id="musPlay"><i class="ph-fill ph-pause"></i></div>
+          <i class="ph-fill ph-skip-forward" id="musNext"></i>
+          <i class="ph-bold ph-repeat on" id="musRep"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- chat -->
+    <div class="hyp-window mod" id="winChat" style="width:310px;">
+      <div class="hyp-window-top"><div>hyperchat.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-chat hyp-scroll" id="chatLog">
+          <div class="hyp-msg"><b>pixel</b><p>welcome to hyperlink! :)</p></div>
+          <div class="hyp-msg me"><b>you</b><p>is this a sandbox?</p></div>
+          <div class="hyp-msg"><b>pixel</b><p>yep! anime + real life faceclaims both welcome</p></div>
+          <div class="hyp-msg me"><b>you</b><p>how do i join?</p></div>
+          <div class="hyp-msg"><b>pixel</b><p>just register + post your app. try typing below!</p></div>
+        </div>
+        <form class="hyp-chat-input" id="chatForm">
+          <input class="hyp-input" id="chatIn" placeholder="type a message..." autocomplete="off">
+          <button class="hyp-btn pink" type="submit"><i class="ph-bold ph-paper-plane-right"></i></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- profile -->
+    <div class="hyp-window mod" id="winProfile" style="width:310px;">
+      <div class="hyp-window-top"><div>profile_viewer.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-profile">
+          <div class="hyp-avatar"><span class="hyp-lv">lv.12</span></div>
+          <div class="hyp-profile-info">
+            <div class="hyp-profile-name">pixel</div>
+            <div class="hyp-profile-sub">she/her - 22 - admin</div>
+            <div class="hyp-stat"><span>str</span><div class="hyp-aff-load full"><div style="width:40%"></div></div></div>
+            <div class="hyp-stat"><span>int</span><div class="hyp-aff-load full g"><div style="width:85%"></div></div></div>
+            <div class="hyp-stat"><span>cha</span><div class="hyp-aff-load full b"><div style="width:70%"></div></div></div>
+            <div class="hyp-stat"><span>lck</span><div class="hyp-aff-load full"><div style="width:95%"></div></div></div>
+          </div>
+        </div>
+        <div class="hyp-row" style="margin:16px 0 0;">
+          <span class="hyp-chip">gamer</span><span class="hyp-chip g">night owl</span><span class="hyp-chip b">anime fc</span><span class="hyp-chip w">online</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- alert -->
+    <div class="hyp-window mod pink" id="winError" style="width:310px;">
+      <div class="hyp-window-top"><div>error.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-alert"><i class="ph-fill ph-warning"></i><div>error 404:<br>social life not found.<br><br>would you like to roleplay instead?</div></div>
+        <div class="hyp-row end">
+          <button class="hyp-btn pink" data-toast="excellent choice &lt;3">yes!</button>
+          <button class="hyp-btn light" data-close>ok</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- notepad -->
+    <div class="hyp-window mod" id="winRules" style="width:310px;">
+      <div class="hyp-window-top"><div>rules.txt - notepad</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-menubar"><span>file</span><span>edit</span><span>view</span><span>help</span></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-notepad hyp-scroll">
+          <ol>
+            <li>be kind to everyone, ooc + ic.</li>
+            <li>characters must be 18+.</li>
+            <li>no word counts. write what feels right.</li>
+            <li>anime + real life fcs may mix freely.</li>
+            <li>post at least once every 30 days.</li>
+            <li>tag triggers at the top of threads.</li>
+            <li>no godmodding other members' characters.</li>
+            <li>claim your fc within 48 hours of joining.</li>
+            <li>staff decisions are final (but we listen!).</li>
+            <li>have fun<span class="caret"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- calendar -->
+    <div class="hyp-window mod green" id="winCal" style="width:310px;">
+      <div class="hyp-window-top"><div>events.cal</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-cal-head"><i class="ph-bold ph-caret-left" id="calPrev"></i><span id="calTitle"></span><i class="ph-bold ph-caret-right" id="calNext"></i></div>
+        <div class="hyp-cal" id="calGrid"></div>
+        <div class="hyp-row" style="margin:14px 0 0;"><span class="hyp-chip">plot event</span><span class="hyp-chip g">activity check</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ---------- COMMUNITY ---------- -->
+  <h2 class="hyp-section-title" id="secCommunity">community<span>forum info</span></h2>
+  <div class="hyp-grid">
+
+    <!-- staff -->
+    <div class="hyp-window mod" id="winStaff" style="width:310px;">
+      <div class="hyp-window-top"><div>staff_team.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-staff">
+          <div class="hyp-staff-row"><div class="hyp-staff-ava"></div><div class="hyp-staff-info">pixel<small>head admin</small></div><i class="ph-fill ph-crown"></i><div class="hyp-dot"></div></div>
+          <div class="hyp-staff-row"><div class="hyp-staff-ava"></div><div class="hyp-staff-info">byte<small>moderator</small></div><i class="ph-fill ph-shield-star"></i><div class="hyp-dot busy"></div></div>
+          <div class="hyp-staff-row"><div class="hyp-staff-ava"></div><div class="hyp-staff-info">glitch<small>graphics</small></div><i class="ph-fill ph-paint-brush"></i><div class="hyp-dot"></div></div>
+          <div class="hyp-staff-row"><div class="hyp-staff-ava"></div><div class="hyp-staff-info">cursor<small>welcome team</small></div><i class="ph-fill ph-hand-waving"></i><div class="hyp-dot off"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- stats -->
+    <div class="hyp-window mod" id="winStats" style="width:310px;">
+      <div class="hyp-window-top"><div>forum_stats.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-stats">
+          <div><i class="ph-fill ph-users"></i><strong data-count="128">0</strong>members</div>
+          <div><i class="ph-fill ph-chats-circle"></i><strong data-count="4216">0</strong>posts</div>
+          <div><i class="ph-fill ph-folder-open"></i><strong data-count="512">0</strong>threads</div>
+          <div><i class="ph-fill ph-lightning"></i><strong data-count="14">0</strong>online now</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- latest threads -->
+    <div class="hyp-window mod" id="winThreads" style="width:310px;">
+      <div class="hyp-window-top"><div>latest_threads.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-threads">
+          <div class="hyp-thread"><i class="ph-fill ph-chat-teardrop-text"></i><div><a href="#">404: heart not found</a><small>by pixel - 2m ago</small></div><em>12</em></div>
+          <div class="hyp-thread"><i class="ph-fill ph-chat-teardrop-text"></i><div><a href="#">midnight arcade run</a><small>by byte - 1h ago</small></div><em>7</em></div>
+          <div class="hyp-thread"><i class="ph-fill ph-chat-teardrop-text"></i><div><a href="#">the glitch in the rain</a><small>by glitch - 3h ago</small></div><em>21</em></div>
+          <div class="hyp-thread"><i class="ph-fill ph-chat-teardrop-text"></i><div><a href="#">welcome wagon!!</a><small>by cursor - 1d ago</small></div><em>3</em></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- tabs -->
+    <div class="hyp-window mod" id="winGuide" style="width:470px;">
+      <div class="hyp-window-top"><div>guidebook.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-tabs">
+          <input type="radio" name="gtab" id="gt1" checked><label for="gt1">about</label>
+          <input type="radio" name="gtab" id="gt2"><label for="gt2">setting</label>
+          <input type="radio" name="gtab" id="gt3"><label for="gt3">faq</label>
+          <div class="hyp-tab-panels">
+            <div><b>hyperlink</b> is a sandbox roleplay forum where anime and real life faceclaims share one strange, glitchy little internet. make anyone, go anywhere, write whatever you want.</div>
+            <div>the year is <b>20xx</b>. everyone lives half-online. cities glow with pop-ups, cafes run on wifi, and sometimes the code bleeds into real life. what's your character's place in it?</div>
+            <div><b>q:</b> is there a word count?<br><b>a:</b> nope! one line or ten paragraphs.<br><br><b>q:</b> can i play multiple characters?<br><b>a:</b> yes - as many as you can keep active.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- installer -->
+    <div class="hyp-window mod green" id="winInstall" style="width:310px;">
+      <div class="hyp-window-top"><div>installer.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-install">
+          <i class="ph-fill ph-download-simple"></i>
+          <div><div class="hyp-install-pct" id="instPct">0%</div><div id="instLog">preparing...</div></div>
+        </div>
+        <div class="hyp-blocks" id="instBlocks"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ---------- SYSTEM ---------- -->
+  <h2 class="hyp-section-title" id="secSystem">system<span>forms + ui kit</span></h2>
+  <div class="hyp-grid">
+
+    <!-- login -->
+    <div class="hyp-window mod" id="winLogin" style="width:290px;">
+      <div class="hyp-window-top"><div>login.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-login-head"><i class="ph-fill ph-lock-simple"></i><div>welcome back!<br>please sign in.</div></div>
+        <form id="loginForm">
+          <div class="hyp-field"><span class="hyp-label" style="margin:0;">username</span><input class="hyp-input" id="loginUser" placeholder="pixel" autocomplete="off"></div>
+          <div class="hyp-field"><span class="hyp-label" style="margin:0;">password</span><input class="hyp-input" type="password" placeholder="********"></div>
+          <label class="hyp-check"><input type="checkbox" checked>remember me</label>
+          <button class="hyp-btn full" type="submit"><i class="ph-bold ph-sign-in"></i>log in</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- settings -->
+    <div class="hyp-window mod" id="winSettings" style="width:290px;">
+      <div class="hyp-window-top"><div>settings.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <label class="hyp-toggle">animations<input type="checkbox" id="setAnim" checked></label>
+        <label class="hyp-toggle">notifications<input type="checkbox" id="setNotif" checked></label>
+        <label class="hyp-toggle">sound fx<input type="checkbox"></label>
+        <div class="hyp-range-wrap">
+          <div><span>volume</span><span id="volOut">60%</span></div>
+          <input type="range" class="hyp-range" id="volRange" min="0" max="100" value="60">
+        </div>
+        <div class="hyp-label" style="margin-top:12px;">theme</div>
+        <div class="hyp-swatches">
+          <label><input type="radio" name="theme" value="blue" checked><span style="--c:#648ae3"></span>blue</label>
+          <label><input type="radio" name="theme" value="mint"><span style="--c:#5fae8c"></span>mint</label>
+          <label><input type="radio" name="theme" value="grape"><span style="--c:#9a7fe0"></span>grape</label>
+          <label><input type="radio" name="theme" value="peach"><span style="--c:#f0936b"></span>peach</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ui kit -->
+    <div class="hyp-window mod" id="winKit" style="width:400px;">
+      <div class="hyp-window-top"><div>ui_kit.exe</div><i class="ph-bold ph-minus"></i><i class="ph-bold ph-cards"></i><i class="ph-bold ph-x"></i></div>
+      <div class="hyp-window-bot">
+        <div class="hyp-label">buttons</div>
+        <div class="hyp-row">
+          <button class="hyp-btn" data-toast="hello from hyperlink!"><i class="ph-bold ph-bell-ringing"></i>notify</button>
+          <button class="hyp-btn pink" data-toast="pink button pressed!">pink</button>
+          <button class="hyp-btn green" data-toast="green means go!">green</button>
+          <button class="hyp-btn light" data-toast="light as a feather">light</button>
+        </div>
+        <div class="hyp-label">chips</div>
+        <div class="hyp-row">
+          <span class="hyp-chip">open</span><span class="hyp-chip g">accepting</span><span class="hyp-chip b">anime</span><span class="hyp-chip w">real life</span><span class="hyp-chip dark">staff</span>
+        </div>
+        <div class="hyp-label">tooltips</div>
+        <div class="hyp-row">
+          <span class="hyp-chip w" data-tip="psst! hi there">hover me</span>
+          <span class="hyp-chip g" data-tip="no word counts!">and me</span>
+        </div>
+        <div class="hyp-label">88x31 buttons</div>
+        <div class="hyp-row">
+          <a href="#" class="hyp-88 v1"><b>hyper</b><span>link<br>forum</span></a>
+          <a href="#" class="hyp-88 v2"><i class="ph-fill ph-heart"></i><span>join<br>us!</span></a>
+          <a href="#" class="hyp-88 v3"><span>sandbox<br>rp</span><em></em></a>
+          <a href="#" class="hyp-88 v4"><span>* click here * anime + real life *</span></a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="hyp-footer">made with <i class="ph-fill ph-heart"></i> for hyperlink - click start for more</div>
+</div>
+
+<!-- ================= OS LAYER ================= -->
+<div class="hyp-toasts" id="toasts"></div>
+
+<div class="hyp-window hyp-startmenu" id="startMenu">
+  <div class="hyp-window-top"><div>start.exe</div><i class="ph-bold ph-x"></i></div>
+  <div class="hyp-window-bot">
+    <div class="hyp-menu-head">hyper os</div>
+    <ul class="hyp-menu">
+      <li data-go="secDesktop"><i class="ph-fill ph-desktop"></i>desktop</li>
+      <li data-go="winMusic"><i class="ph-fill ph-music-notes"></i>radio</li>
+      <li data-go="winChat"><i class="ph-fill ph-chat-circle-dots"></i>hyperchat</li>
+      <li data-go="winRules"><i class="ph-fill ph-file-text"></i>rules.txt</li>
+      <li data-go="winGuide"><i class="ph-fill ph-book-open"></i>guidebook</li>
+      <li data-go="winSettings"><i class="ph-fill ph-gear-six"></i>settings</li>
+      <hr>
+      <li id="shutBtn"><i class="ph-fill ph-power"></i>shut down</li>
+    </ul>
+  </div>
+</div>
+
+<div class="hyp-taskbar">
+  <button class="hyp-btn pink hyp-start" id="startBtn"><i class="ph-fill ph-star"></i>start</button>
+  <div class="hyp-task-items" id="taskItems"></div>
+  <div class="hyp-tray"><i class="ph-bold ph-wifi-high"></i><i class="ph-bold ph-speaker-high"></i><i class="ph-bold ph-battery-full"></i><span id="clock">00:00</span></div>
+</div>
+
+<div class="hyp-shutdown" id="shutdown">
+  <div>it's now safe to<br>turn off your computer</div>
+  click anywhere to reboot
+</div>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<link href="https://iconsax.gitlab.io/i/icons.css" rel="stylesheet">
+<script src="//glenthemes.github.io/iconsax/geticons.js"></script>
+<link href="//glenthemes.github.io/iconsax/style.css" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<script>
+(() => {
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  let notifOn = true;
+
+  /* ---------- toasts ---------- */
+  function toast(msg, icon = 'ph-bell-ringing') {
+    if (!notifOn) return;
+    const w = document.createElement('div');
+    w.className = 'hyp-window mod toast';
+    w.innerHTML = '<div class="hyp-window-top"><div>notice.exe</div><i class="ph-bold ph-x"></i></div>' +
+      '<div class="hyp-window-bot"><div class="hyp-toast-body"><i class="ph-fill ' + icon + '"></i><span></span></div></div>';
+    $('span', w).textContent = msg;
+    $('.ph-x', w).onclick = () => w.remove();
+    $('#toasts').appendChild(w);
+    setTimeout(() => { w.classList.add('out'); setTimeout(() => w.remove(), 300); }, 3500);
+  }
+  $$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
+
+  /* ---------- window controls ---------- */
+  const flash = w => { w.classList.remove('flash'); void w.offsetWidth; w.classList.add('flash'); };
+  $$('.hyp-showcase .hyp-window.mod').forEach(w => {
+    const top = $('.hyp-window-top', w);
+    const name = ($('div', top) || {}).textContent || 'window';
+    $('.ph-minus', top).onclick = () => w.classList.toggle('min');
+    $('.ph-cards', top).onclick = () => { w.classList.remove('wiggle'); void w.offsetWidth; w.classList.add('wiggle'); };
+    const close = () => {
+      w.style.display = 'none';
+      const chip = document.createElement('button');
+      chip.className = 'hyp-task-item';
+      chip.innerHTML = '<i class="ph-bold ph-app-window"></i>';
+      chip.append(name);
+      chip.onclick = () => { w.style.display = ''; chip.remove(); w.scrollIntoView({ behavior: 'smooth', block: 'center' }); flash(w); };
+      $('#taskItems').appendChild(chip);
+    };
+    $('.ph-x', top).onclick = close;
+    $$('[data-close]', w).forEach(b => b.onclick = close);
+  });
+
+  /* ---------- desktop icons ---------- */
+  $$('.hyp-desk > div').forEach(d => {
+    d.onclick = () => { $$('.hyp-desk > div').forEach(x => x.classList.remove('sel')); d.classList.add('sel'); };
+    d.ondblclick = () => toast('opening ' + d.dataset.open + '...', 'ph-folder-open');
+  });
+
+  /* ---------- music ---------- */
+  const tracks = [
+    ['sandbox_theme.mp3 - hyperlink ost', 231],
+    ['pixel_hearts.wav - dogica', 198],
+    ['startup_chime.mid - hyper.exe', 164],
+    ['rainy_server_room.ogg - glitch', 245]
+  ];
+  let ti = 0, sec = 0, playing = true, shuffle = false, repeat = true;
+  const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  const loadTrack = i => {
+    ti = (i + tracks.length) % tracks.length; sec = 0;
+    $('#musTitle').textContent = tracks[ti][0];
+    $('#musDur').textContent = fmt(tracks[ti][1]);
+    drawMusic();
+  };
+  const drawMusic = () => {
+    $('#musBar').style.width = (sec / tracks[ti][1] * 100) + '%';
+    $('#musCur').textContent = fmt(sec);
+  };
+  const nextTrack = () => loadTrack(shuffle ? Math.floor(Math.random() * tracks.length) : ti + 1);
+  setInterval(() => {
+    if (!playing) return;
+    sec++;
+    if (sec >= tracks[ti][1]) { if (repeat) nextTrack(); else { sec = 0; playing = false; syncPlay(); } }
+    drawMusic();
+  }, 1000);
+  const syncPlay = () => {
+    $('#musPlay i').className = 'ph-fill ' + (playing ? 'ph-pause' : 'ph-play');
+    $('#hypMusic').classList.toggle('paused', !playing);
+  };
+  $('#musPlay').onclick = () => { playing = !playing; syncPlay(); };
+  $('#musNext').onclick = nextTrack;
+  $('#musPrev').onclick = () => sec > 3 ? (sec = 0, drawMusic()) : loadTrack(ti - 1);
+  $('#musShuf').onclick = e => { shuffle = !shuffle; e.currentTarget.classList.toggle('on', shuffle); };
+  $('#musRep').onclick = e => { repeat = !repeat; e.currentTarget.classList.toggle('on', repeat); };
+  loadTrack(0);
+
+  /* ---------- chat ---------- */
+  const replies = [
+    'omg yes!!', 'that sounds like a plot to me', 'check the guidebook for that one',
+    'lol same', 'you should post that in the ooc board', 'brb, the wifi is glitching again',
+    'welcome to the chaos :)', 'love that for you <3'
+  ];
+  const chatLog = $('#chatLog');
+  const addMsg = (who, text, me) => {
+    const m = document.createElement('div');
+    m.className = 'hyp-msg' + (me ? ' me' : '');
+    m.innerHTML = '<b></b><p></p>';
+    $('b', m).textContent = who; $('p', m).textContent = text;
+    chatLog.appendChild(m);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  };
+  chatLog.scrollTop = chatLog.scrollHeight;
+  $('#chatForm').onsubmit = e => {
+    e.preventDefault();
+    const v = $('#chatIn').value.trim();
+    if (!v) return;
+    addMsg('you', v, true);
+    $('#chatIn').value = '';
+    const t = document.createElement('div');
+    t.className = 'hyp-typing'; t.innerHTML = '<span></span><span></span><span></span>';
+    chatLog.appendChild(t); chatLog.scrollTop = chatLog.scrollHeight;
+    setTimeout(() => { t.remove(); addMsg('pixel', replies[Math.floor(Math.random() * replies.length)]); }, 1200);
+  };
+
+  /* ---------- calendar ---------- */
+  const months = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+  const events = { 5: ['ev', 'plot event: glitch week'], 12: ['ev', 'plot event: arcade night'], 19: ['ev2', 'activity check'], 24: ['ev', 'holiday party'], 28: ['ev2', 'activity check'] };
+  let view = new Date(); view.setDate(1);
+  const drawCal = () => {
+    const y = view.getFullYear(), m = view.getMonth(), now = new Date();
+    $('#calTitle').textContent = months[m] + ' ' + y;
+    const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), prev = new Date(y, m, 0).getDate();
+    let h = ['s','m','t','w','t','f','s'].map(d => '<span class="dow">' + d + '</span>').join('');
+    for (let i = 0; i < first; i++) h += '<span class="off">' + (prev - first + 1 + i) + '</span>';
+    for (let d = 1; d <= days; d++) {
+      const ev = events[d];
+      const today = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
+      h += '<span class="' + (today ? 'today' : ev ? ev[0] : '') + '"' + (ev ? ' title="' + ev[1] + '"' : '') + '>' + d + '</span>';
+    }
+    const total = first + days, rest = (7 - total % 7) % 7;
+    for (let i = 1; i <= rest; i++) h += '<span class="off">' + i + '</span>';
+    $('#calGrid').innerHTML = h;
+  };
+  $('#calPrev').onclick = () => { view.setMonth(view.getMonth() - 1); drawCal(); };
+  $('#calNext').onclick = () => { view.setMonth(view.getMonth() + 1); drawCal(); };
+  drawCal();
+
+  /* ---------- stats count-up ---------- */
+  const countUp = el => {
+    const target = +el.dataset.count, start = performance.now(), dur = 1400;
+    const step = t => {
+      const p = Math.min((t - start) / dur, 1), v = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      el.textContent = v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { countUp(e.target); io.unobserve(e.target); } }));
+  $$('[data-count]').forEach(el => io.observe(el));
+
+  /* ---------- installer ---------- */
+  const blocks = $('#instBlocks');
+  for (let i = 0; i < 20; i++) blocks.appendChild(document.createElement('span'));
+  const logs = ['unpacking fonts.zip', 'loading dogica.ttf', 'copying renders...', 'linking forums...', 'brewing tea...', 'almost there...'];
+  let step = 0;
+  setInterval(() => {
+    if (document.body.classList.contains('hyp-still')) return;
+    if (step > 26) step = 0;
+    const n = Math.min(step, 20);
+    $$('span', blocks).forEach((s, i) => s.classList.toggle('on', i < n));
+    $('#instPct').textContent = (n * 5) + '%';
+    $('#instLog').textContent = n === 0 ? 'preparing...' : n === 20 ? 'complete!' : logs[Math.floor(n / 20 * logs.length)];
+    step++;
+  }, 280);
+
+  /* ---------- login ---------- */
+  $('#loginForm').onsubmit = e => {
+    e.preventDefault();
+    const u = $('#loginUser').value.trim();
+    toast(u ? 'welcome back, ' + u + '!' : 'please enter a username', u ? 'ph-hand-waving' : 'ph-warning');
+  };
+
+  /* ---------- settings ---------- */
+  $('#setAnim').onchange = e => document.body.classList.toggle('hyp-still', !e.target.checked);
+  $('#setNotif').onchange = e => { notifOn = e.target.checked; if (notifOn) toast('notifications on!'); };
+  const vol = $('#volRange');
+  const drawVol = () => { vol.style.setProperty('--v', vol.value + '%'); $('#volOut').textContent = vol.value + '%'; };
+  vol.oninput = drawVol; drawVol();
+  const themes = {
+    blue:  { '--darkBlue': '#648ae3', '--baseBlue': '#87a8d4', '--bgInverse': '#435e99' },
+    mint:  { '--darkBlue': '#5fae8c', '--baseBlue': '#94cdb4', '--bgInverse': '#36604e' },
+    grape: { '--darkBlue': '#9a7fe0', '--baseBlue': '#b8a7e8', '--bgInverse': '#55438f' },
+    peach: { '--darkBlue': '#f0936b', '--baseBlue': '#f4b99a', '--bgInverse': '#8a4b3a' }
+  };
+  $$('input[name="theme"]').forEach(r => r.onchange = () => {
+    Object.entries(themes[r.value]).forEach(([k, v]) => document.body.style.setProperty(k, v));
+    toast('theme set to ' + r.value, 'ph-palette');
+  });
+
+  /* ---------- taskbar ---------- */
+  const menu = $('#startMenu');
+  $('#startBtn').onclick = e => { e.stopPropagation(); menu.classList.toggle('open'); };
+  $('.ph-x', menu).onclick = () => menu.classList.remove('open');
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.remove('open'); });
+  $$('[data-go]', menu).forEach(li => li.onclick = () => {
+    const t = document.getElementById(li.dataset.go);
+    menu.classList.remove('open');
+    if (!t) return;
+    if (t.style.display === 'none') $$('.hyp-task-item').find(c => c.textContent === ($('.hyp-window-top div', t) || {}).textContent)?.click();
+    t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (t.classList.contains('hyp-window')) flash(t);
+  });
+  $('#shutBtn').onclick = () => { menu.classList.remove('open'); $('#shutdown').classList.add('on'); };
+  $('#shutdown').onclick = () => { $('#shutdown').classList.remove('on'); toast('system rebooted!', 'ph-power'); };
+
+  const tick = () => $('#clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  tick(); setInterval(tick, 10000);
+})();
+</script>
+</body>
+</html>

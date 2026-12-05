@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<!--
+  Pipit · a rigged avatar in one HTML file (InstaLanding.ai · AVATARS)
+
+  A round little bird on a bone rig: it breathes, blinks, sways, dances and looks
+  up, and its eyes follow the pointer. Original art drawn as inline SVG; the rig,
+  its animations and the state machine are decoded from a Rive file and played by
+  the small Canvas 2D runtime below. No libraries, no network, opens from disk.
+
+  Drop it in any page:
+    <iframe src="pipit.html?ui=0&bg=transparent" width="320" height="320"
+            style="border:0;background:transparent" title="Pipit"></iframe>
+
+  URL options
+    bg=<css colour>|transparent   page colour (default #f6efe6)
+    ui=0                          hide the control dock
+    dance=1                       start dancing
+    look=0                        don't follow the pointer
+    shadow=0                      no ground shadow
+
+  Drive it from the same page:   Pipit.dance(true) · Pipit.lookUp() · Pipit.blink()
+                                 Pipit.look(x, y)   (-1..1 each; Pipit.look(null) follows the pointer again)
+  …or from the parent page:      frame.contentWindow.postMessage({ pipit: "dance", value: true }, "*")
+                                 { pipit: "lookUp" } · { pipit: "blink" } · { pipit: "look", x, y }
+  It tells the parent what it is doing:  { pipit: "state", value: "idle" | "dance" | "lookUp" }
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipit · a rigged avatar</title>
+<style>
+  :root { --bg: #f6efe6; --ink: #4b2c63; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+    font: 600 13px/1.2 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  body:not(.no-ui) #stage { bottom: 64px; }
+  body:not(.no-ui) canvas { --side: min(100vw, calc(100vh - 64px)); }
+  canvas { --side: min(100vw, 100vh); width: var(--side); height: var(--side); display: block;
+    cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .dock { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center;
+    gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, .78);
+    border: 1px solid rgba(75, 44, 99, .12); box-shadow: 0 6px 24px -10px rgba(75, 44, 99, .35);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); white-space: nowrap; }
+  .dock .name { padding: 0 10px 0 12px; letter-spacing: .06em; font-size: 12px; text-transform: uppercase; }
+  .dock .name i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff8c42;
+    margin-right: 7px; vertical-align: -1px; box-shadow: 0 0 0 3px rgba(255, 140, 66, .22); }
+  .dock button { font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 999px;
+    padding: 9px 14px; cursor: pointer; }
+  .dock button:hover { background: rgba(75, 44, 99, .08); }
+  .dock button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .dock button:focus-visible { outline: 2px solid #ff8c42; outline-offset: 1px; }
+  .dock kbd { font: inherit; opacity: .45; margin-left: 6px; font-size: 11px; }
+  body.no-ui .dock { display: none; }
+  @media (max-width: 380px) { .dock kbd, .dock .name { display: none; } }
+  /* Short frames (embeds, phone previews): the dock moves to the top */
+  @media (max-height: 520px) {
+    .dock { top: 10px; bottom: auto; }
+    body:not(.no-ui) #stage { top: 56px; bottom: 0; }
+    body:not(.no-ui) canvas { --side: min(100vw, calc(100vh - 56px)); }
+  }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="pipit" aria-label="Pipit, an animated bird avatar"></canvas></div>
+<nav class="dock" aria-label="Pipit">
+  <span class="name"><i></i>Pipit</span>
+  <button id="b-dance" aria-pressed="false">Dance<kbd>D</kbd></button>
+  <button id="b-up">Look up<kbd>U</kbd></button>
+  <button id="b-blink">Blink<kbd>B</kbd></button>
+</nav>
+<script>
+const SCENE={"defaults":{"AnimationState":{"speed":1,"flags":0},"AnyState":{"flags":0},"Artboard":{"originX":0,"originY":0,"clip":1,"width":0,"height":0,"fractionalWidth":1,"fractionalHeight":1,"blendModeValue":3,"additiveAmount":255,"drawableFlags":0,"x":0,"y":0,"rotation":0,"scaleX":1,"scaleY":1,"opacity":1,"parentId":0},"Backboard":{"runtimeFlags":1},"Bone":{"length":0,"rotation":0,"scaleX":1,"scaleY":1,"opacity":1,"parentId":0},"ClippingShape":{"fillRule":0,"isVisible":1,"parentId":0},"CubicEaseInterpolator":{"x1":0.42,"y1":0,"x2":0.58,"y2":1},"Ellipse":{"width":0,"height":0,"originX":0.5,"originY":0.5,"pathFlags":0,"isHole":0,"x":0,"y":0,"rotation":0,"scaleX":1,"scaleY":1,"opacity":1,"parentId":0},"EntryState":{"flags":0},"ExitState":{"flags":0},"FileAssetContents":{},"Fill":{"fillRule":0,"isVisible":1,"blendModeValue":127,"additiveAmount":255,"inkbleed":0,"parentId":0},"GradientStop":{"colorValue":4294967295,"position":0,"parentId":0},"IKConstraint":{"invertDirection":0,"parentBoneCount":0,"strength":1,"parentId":0},"Image":{"originX":0.5,"originY":0.5,"fit":0,"alignmentX":0,"alignmentY":0,"samplerFilter":0,"samplerWrapX":0,"samplerWrapY":0,"blendModeValue":3,"additiveAmount":255,"drawableFlags":0,"x":0,"y":0,"rotation":0,"scaleX":1,"scaleY":1,"opacity":1,"parentId":0},"ImageAsset":{"samplerFilter":0,"samplerWrapX":0,"samplerWrapY":0,"height":0,"width":0,"assetId":0},"KeyFrameDouble":{"value":0,"interpolationType":0,"frame":0},"KeyedObject":{"objectId":0},"KeyedProperty":{},"LinearAnimation":{"fps":60,"duration":60,"speed":1,"loopValue":0,"workStart":-1,"workEnd":-1,"enableWorkArea":0,"quantize":0},"LinearGradient":{"startX":0,"startY":0,"endX":0,"endY":0,"opacity":1,"transformX":0,"transformY":0,"transformRotation":0,"transformScaleX":1,"transformScaleY":1,"parentId":0},"Node":{"x":0,"y":0,"rotation":0,"scaleX":1,"scaleY":1,"opacity":1,"parentId":0},"PointsPath":{"isClosed":0,"pathFlags":0,"isHole":0,"x":0,"y":0,"rotation":0,"scaleX":1,"scaleY":1,"opacity":1,"parentId":0},"RadialGradient":{"startX":0,"startY":0,"endX":0,"endY":0,"opacity":1,"transformX":0,"transformY":0,"transformRotation":0,"transformScaleX":1,"transformScaleY":1,"parentId":0},"Rectangle":{"linkCornerRadius":1,"cornerRadiusTL":0,"cornerRadiusTR":0,"cornerRadiusBL":0,"cornerRadiusBR":0,"width":0,"height":0,"originX":0.5,"originY":0.5,"pathFlags":0,"isHole":0,"x":0,"y":0,"rotation":0,"scaleX":1,"scaleY":1,"opacity":1,"parentId":0},"RootBone":{"x":0,"y":0,"length":0,"rotation":0,"scaleX":1,"scaleY":1,"opacity":1,"parentId":0},"Shape":{"blendModeValue":3,"additiveAmount":255,"drawableFlags":0,"x":0,"y":0,"rotation":0,"scaleX":1,"scaleY":1,"opacity":1,"parentId":0},"SolidColor":{"colorValue":4285822068,"parentId":0},"Star":{"innerRadius":0.5,"points":5,"cornerRadius":0,"width":0,"height":0,"originX":0.5,"originY":0.5,"pathFlags":0,"isHole":0,"x":0,"y":0,"rotation":0,"scaleX":1,"scaleY":1,"opacity":1,"parentId":0},"StateMachine":{},"StateMachineBool":{"value":0},"StateMachineLayer":{},"StateMachineTrigger":{},"StateTransition":{"flags":0,"duration":0,"exitTime":0,"interpolationType":1,"randomWeight":1},"StraightVertex":{"radius":0,"x":0,"y":0,"parentId":0},"Stroke":{"thickness":1,"cap":0,"join":0,"transformAffectsStroke":1,"position":1,"isVisible":1,"blendModeValue":127,"additiveAmount":255,"inkbleed":0,"parentId":0},"TransformConstraint":{"originX":0,"originY":0,"sourceSpaceValue":0,"destSpaceValue":0,"strength":1,"parentId":0},"TransitionBoolCondition":{"opValue":0},"TransitionTriggerCondition":{},"TranslationConstraint":{"copyFactorY":1,"minValueY":0,"maxValueY":0,"doesCopyY":1,"minY":0,"maxY":0,"minMaxSpaceValue":0,"copyFactor":1,"minValue":0,"maxValue":0,"offset":0,"doesCopy":1,"min":0,"max":0,"sourceSpaceValue":0,"destSpaceValue":0,"strength":1,"parentId":0},"TrimPath":{"start":0,"end":0,"offset":0,"modeValue":0,"parentId":0}},"props":{"13":"x","14":"y","15":"rotation","16":"scaleX","17":"scaleY","18":"opacity","47":"thickness","114":"start","115":"end","116":"offset","117":"modeValue"},"objects":[{"_t":"Artboard","name":"birb","width":600,"height":600,"yArtboard":780},{"_t":"Node","name":"root","parentId":0,"x":274.279052734375,"y":302.987060546875},{"_t":"Node","name":"legRightControl","parentId":1,"x":66.6976318359375,"y":214.724853515625},{"_t":"Node","name":"footRightControl","parentId":2,"x":68.5345458984375,"y":1.81201171875},{"_t":"Node","name":"leftLegControl","parentId":1,"x":-19.2252197265625,"y":213.336181640625},{"_t":"Node","name":"leftFootControl","parentId":4,"x":-65.42431640625,"y":5.483642578125},{"_t":"Node","name":"bodyBoneControl","parentId":1,"x":16.1885986328125,"y":121.514404296875},{"_t":"RootBone","name":"bodyBone","parentId":6,"rotation":-1.5707963705062866,"length":272.3914794921875},{"_t":"RootBone","name":"wingFrontBone","parentId":7,"rotation":2.69986629486084,"length":109.65000915527344,"x":125.87351989746094,"y":133.76783752441406},{"_t":"Image","name":"wingFront.png","parentId":8,"rotation":-1.2859197854995728,"x":62.52811813354492,"y":0.7073145508766174,"assetId":0},{"_t":"Node","name":"body","parentId":7,"rotation":1.5707963705062866,"x":124.66673278808594,"y":10.221940994262695},{"_t":"Node","name":"birdFaceControl","parentId":10,"x":-37.301124572753906,"y":-52.29730224609375},{"_t":"Node","name":"eyesClosed","parentId":10,"opacity":0,"x":-30.8095703125,"y":-34.86474609375},{"_t":"Image","name":"eyesClosed.png","parentId":12,"x":8.7828369140625,"assetId":12},{"_t":"TranslationConstraint","parentId":13},{"_t":"TransformConstraint","parentId":12,"strength":0.5,"targetId":11},{"_t":"Node","name":"eyesOpen","parentId":10,"x":-30.8095703125,"y":-34.86474609375},{"_t":"Image","name":"eyesOpen.png","parentId":16,"x":10.587646484375,"y":1.365234375,"assetId":2},{"_t":"TransformConstraint","parentId":16,"strength":0.5,"targetId":11},{"_t":"Node","name":"beakMask","parentId":10,"x":-30.8095703125,"y":-34.86474609375},{"_t":"Image","name":"beakMask.png","parentId":19,"x":11.580810546875,"y":26.746337890625,"assetId":5},{"_t":"TransformConstraint","parentId":19,"strength":0.20000000298023224,"targetId":11},{"_t":"Image","name":"body.png","parentId":10,"assetId":1},{"_t":"Image","name":"legBodyConnect.png","parentId":10,"rotation":-3.141592502593994,"scaleY":-1,"x":35.91802978515625,"y":134.9970703125,"assetId":10},{"_t":"Image","name":"legBodyConnect.png","parentId":10,"x":-43.8521728515625,"y":135.06396484375,"assetId":10},{"_t":"RootBone","name":"legLeft","parentId":7,"rotation":3.131072998046875,"length":37.15684127807617,"x":-17.642345428466797,"y":-36.0023078918457},{"_t":"Bone","parentId":25,"rotation":-0.012055152095854282,"length":35.38838577270508},{"_t":"Bone","parentId":26,"rotation":1.5069857835769653,"length":66.35655212402344},{"_t":"Image","name":"footLeft.png","parentId":27,"rotation":-3.0552072525024414,"scaleX":0.9999999403953552,"scaleY":0.9999999403953552,"x":25.487581253051758,"y":7.37298583984375,"assetId":11},{"_t":"IKConstraint","parentId":27,"targetId":5},{"_t":"Image","name":"lowerLegLeft.png","parentId":26,"rotation":-1.5482215881347656,"scaleX":0.9999999403953552,"scaleY":0.9999999403953552,"x":6.6350603103637695,"y":0.36483943462371826,"assetId":6},{"_t":"IKConstraint","parentId":26,"targetId":4,"parentBoneCount":1},{"_t":"Image","name":"upperLegLeft.png","parentId":25,"rotation":-1.560276746749878,"scaleX":0.9999999403953552,"scaleY":0.9999999403953552,"x":10.092425346374512,"y":-0.9357534050941467,"assetId":3},{"_t":"RootBone","name":"wingBackBone","parentId":7,"rotation":-3.0192039012908936,"length":94.57388305664062,"x":114.80028533935547,"y":-130.15892028808594},{"_t":"Image","name":"wingBack.png","parentId":33,"rotation":-1.6931849718093872,"x":66.35686492919922,"y":14.14574146270752,"assetId":15},{"_t":"RootBone","name":"hairBone","parentId":7,"length":85.24836730957031,"x":266.6800537109375,"y":-5.73483943939209},{"_t":"Image","name":"featherTop.png","parentId":35,"rotation":1.5290088653564453,"x":31.762968063354492,"y":0.6167370676994324,"assetId":14},{"_t":"RootBone","name":"rightHead","parentId":7,"rotation":0.7060445547103882,"length":48.52244186401367,"x":226.02586364746094,"y":107.6062240600586},{"_t":"Image","name":"headSideThinger.png","parentId":37,"rotation":0.7396947145462036,"x":3.077660083770752,"y":1.711833119392395,"assetId":13},{"_t":"RootBone","name":"legRight","parentId":7,"rotation":3.1146581172943115,"scaleX":0.9999999403953552,"scaleY":0.9999999403953552,"length":38.90958023071289,"x":-15.308120727539062,"y":50.5200309753418},{"_t":"Bone","parentId":39,"rotation":0.040457066148519516,"length":38.59001922607422},{"_t":"Bone","parentId":40,"rotation":-1.5624288320541382,"length":68.24102783203125},{"_t":"Image","name":"footRight.png","parentId":41,"rotation":-0.061843086034059525,"scaleX":1.0000001192092896,"scaleY":1.0000001192092896,"x":23.519794464111328,"y":-6.931215763092041,"assetId":9},{"_t":"IKConstraint","parentId":41,"targetId":3},{"_t":"Image","name":"lowerLegRight.png","parentId":40,"rotation":-1.6018136739730835,"x":7.0031819343566895,"y":3.457120895385742,"assetId":7},{"_t":"IKConstraint","parentId":40,"targetId":2,"invertDirection":1,"parentBoneCount":1},{"_t":"Image","name":"upperLegRight.png","parentId":39,"rotation":-1.484312891960144,"x":5.668741703033447,"y":3.481166362762451,"assetId":4},{"_t":"Shape","name":"shadow","parentId":1,"scaleX":1.2833837270736694,"scaleY":0.2209017425775528,"x":25.720947265625,"y":223.460693359375},{"_t":"Ellipse","parentId":47,"width":469.64599609375,"height":469.64599609375},{"_t":"RadialGradient","parentId":52,"endX":234.822998046875},{"_t":"GradientStop","parentId":49,"colorValue":"#004b2c63","position":0.998924195766449},{"_t":"GradientStop","parentId":49,"colorValue":"#6b4b2c63"},{"_t":"Fill","parentId":47},{"_t":"CubicEaseInterpolator"},{"_t":"CubicEaseInterpolator","x2":0.1735992431640625,"y2":1.0060255527496338},{"_t":"CubicEaseInterpolator","x2":0.8389374017715454,"y2":0.6079593896865845},{"_t":"CubicEaseInterpolator","x2":0.6744964718818665,"y2":0.583121657371521},{"_t":"CubicEaseInterpolator","x1":0.4370666444301605,"y1":-0.0001036058965837583,"x2":0.19219359755516052,"y2":0.9837154150009155},{"_t":"CubicEaseInterpolator","x1":0.8168609738349915,"y1":-0.0036385159473866224},{"_t":"CubicEaseInterpolator","x2":0.8779510259628296,"y2":0.810309886932373},{"_t":"CubicEaseInterpolator","x1":0.12647095322608948,"y1":0.22665071487426758},{"_t":"CubicEaseInterpolator","x2":0.8306061029434204,"y2":0.7537113428115845},{"_t":"CubicEaseInterpolator","x1":0.2307891845703125,"y1":0.3780220150947571},{"_t":"LinearAnimation","name":"idle","duration":300,"loopValue":1,"workStart":90,"workEnd":210,"enableWorkArea":1},{"_t":"KeyedObject","objectId":33},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":55,"interpolationType":2,"interpolatorId":53,"value":-3.2006022930145264},{"_t":"KeyFrameDouble","frame":115,"interpolationType":2,"interpolatorId":53,"value":-3.0192039012908936},{"_t":"KeyFrameDouble","frame":175,"interpolationType":2,"interpolatorId":53,"value":-3.200610876083374},{"_t":"KeyFrameDouble","frame":235,"interpolationType":2,"interpolatorId":53,"value":-3.01921010017395},{"_t":"KeyedObject","objectId":37},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":122,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyFrameDouble","frame":241,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":63,"interpolationType":2,"interpolatorId":53,"value":1.011715054512024},{"_t":"KeyFrameDouble","frame":122,"interpolationType":2,"interpolatorId":53,"value":0.6949707269668579},{"_t":"KeyFrameDouble","frame":182,"interpolationType":2,"interpolatorId":53,"value":1.0117177963256836},{"_t":"KeyFrameDouble","frame":241,"interpolationType":2,"interpolatorId":53,"value":0.6949707269668579},{"_t":"KeyedObject","objectId":5},{"_t":"KeyedProperty","propertyKey":13},{"_t":"KeyFrameDouble","frame":131,"interpolationType":1,"value":-65.42431640625},{"_t":"KeyedProperty","propertyKey":14},{"_t":"KeyFrameDouble","frame":131,"interpolationType":1,"value":5.483642578125},{"_t":"KeyedObject","objectId":8},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":55,"interpolationType":2,"interpolatorId":53,"value":3.0615344047546387},{"_t":"KeyFrameDouble","frame":115,"interpolationType":2,"interpolatorId":53,"value":2.8567161560058594},{"_t":"KeyFrameDouble","frame":175,"interpolationType":2,"interpolatorId":53,"value":3.061528444290161},{"_t":"KeyFrameDouble","frame":235,"interpolationType":2,"interpolatorId":53,"value":2.856719970703125},{"_t":"KeyedObject","objectId":16},{"_t":"KeyedProperty","propertyKey":18},{"_t":"KeyFrameDouble","frame":90,"value":1},{"_t":"KeyFrameDouble","frame":120},{"_t":"KeyFrameDouble","frame":127,"value":1},{"_t":"KeyedObject","objectId":35},{"_t":"KeyedProperty","propertyKey":16},{"_t":"KeyFrameDouble","frame":51,"interpolationType":2,"interpolatorId":53,"value":0.949999988079071},{"_t":"KeyFrameDouble","frame":111,"interpolationType":2,"interpolatorId":53,"value":1.0499999523162842},{"_t":"KeyFrameDouble","frame":171,"interpolationType":2,"interpolatorId":53,"value":0.949999988079071},{"_t":"KeyFrameDouble","frame":231,"interpolationType":2,"interpolatorId":53,"value":1.0499999523162842},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":51,"interpolationType":2,"interpolatorId":53,"value":1.0499999523162842},{"_t":"KeyFrameDouble","frame":111,"interpolationType":2,"interpolatorId":53,"value":0.949999988079071},{"_t":"KeyFrameDouble","frame":171,"interpolationType":2,"interpolatorId":53,"value":1.0499999523162842},{"_t":"KeyFrameDouble","frame":231,"interpolationType":2,"interpolatorId":53,"value":0.949999988079071},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":56,"interpolationType":2,"interpolatorId":53,"value":0.1765575110912323},{"_t":"KeyFrameDouble","frame":116,"interpolationType":2,"interpolatorId":53,"value":-0.12094548344612122},{"_t":"KeyFrameDouble","frame":176,"interpolationType":2,"interpolatorId":53,"value":0.17656156420707703},{"_t":"KeyFrameDouble","frame":236,"interpolationType":2,"interpolatorId":53,"value":-0.12095131725072861},{"_t":"KeyedObject","objectId":7},{"_t":"KeyedProperty","propertyKey":16},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyFrameDouble","frame":150,"interpolationType":2,"interpolatorId":53,"value":0.9800000190734863},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyFrameDouble","frame":150,"interpolationType":2,"interpolatorId":53,"value":1.0199999809265137},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyedObject","objectId":12},{"_t":"KeyedProperty","propertyKey":18},{"_t":"KeyFrameDouble","frame":90},{"_t":"KeyFrameDouble","frame":120,"value":1},{"_t":"KeyFrameDouble","frame":127},{"_t":"KeyedObject","objectId":6},{"_t":"KeyedProperty","propertyKey":16},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":1},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyedProperty","propertyKey":13},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":16.1885986328125},{"_t":"KeyedProperty","propertyKey":14},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":123.04345703125},{"_t":"KeyFrameDouble","frame":150,"interpolationType":2,"interpolatorId":53,"value":126.530029296875},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":53,"value":123.04345703125},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1},{"_t":"LinearAnimation","name":"lookUp","duration":300,"workStart":90,"workEnd":255,"enableWorkArea":1},{"_t":"KeyedObject","objectId":33},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":-3.0192039012908936},{"_t":"KeyedObject","objectId":5},{"_t":"KeyedProperty","propertyKey":13},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":-65.42431640625},{"_t":"KeyedProperty","propertyKey":14},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":5.483642578125},{"_t":"KeyedObject","objectId":37},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":1},{"_t":"KeyedObject","objectId":8},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":2.8567161560058594},{"_t":"KeyedObject","objectId":16},{"_t":"KeyedProperty","propertyKey":18},{"_t":"KeyFrameDouble","frame":90,"value":1},{"_t":"KeyFrameDouble","frame":103},{"_t":"KeyFrameDouble","frame":116,"value":1},{"_t":"KeyFrameDouble","frame":169},{"_t":"KeyFrameDouble","frame":176,"value":1},{"_t":"KeyFrameDouble","frame":219},{"_t":"KeyFrameDouble","frame":234,"value":1},{"_t":"KeyedObject","objectId":7},{"_t":"KeyedProperty","propertyKey":16},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyFrameDouble","frame":105,"interpolationType":2,"interpolatorId":53,"value":0.949999988079071},{"_t":"KeyFrameDouble","frame":120,"interpolationType":2,"interpolatorId":53,"value":1.0499999523162842},{"_t":"KeyFrameDouble","frame":129,"interpolationType":2,"interpolatorId":53,"value":0.9800000190734863},{"_t":"KeyFrameDouble","frame":137,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyFrameDouble","frame":105,"interpolationType":2,"interpolatorId":53,"value":1.0499999523162842},{"_t":"KeyFrameDouble","frame":120,"interpolationType":2,"interpolatorId":53,"value":0.949999988079071},{"_t":"KeyFrameDouble","frame":129,"interpolationType":2,"interpolatorId":53,"value":1.0199999809265137},{"_t":"KeyFrameDouble","frame":137,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyedObject","objectId":35},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":0.04178750514984131},{"_t":"KeyFrameDouble","frame":112,"interpolationType":2,"interpolatorId":53,"value":0.32808828353881836},{"_t":"KeyFrameDouble","frame":127,"interpolationType":2,"interpolatorId":53,"value":-0.7371476292610168},{"_t":"KeyFrameDouble","frame":143,"interpolationType":2,"interpolatorId":53,"value":0.3079322576522827},{"_t":"KeyFrameDouble","frame":166,"interpolationType":2,"interpolatorId":53,"value":0.03490658476948738},{"_t":"KeyedObject","objectId":11},{"_t":"KeyedProperty","propertyKey":13},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":-30.8095703125},{"_t":"KeyFrameDouble","frame":106,"interpolationType":2,"interpolatorId":53,"value":-36.95154571533203},{"_t":"KeyFrameDouble","frame":121,"interpolationType":2,"interpolatorId":53,"value":-46.06299591064453},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":54,"value":-46.06299591064453},{"_t":"KeyFrameDouble","frame":255,"interpolationType":2,"interpolatorId":53,"value":-30.809999465942383},{"_t":"KeyedProperty","propertyKey":14},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":-34.86474609375},{"_t":"KeyFrameDouble","frame":106,"interpolationType":2,"interpolatorId":53,"value":20.250761032104492},{"_t":"KeyFrameDouble","frame":121,"interpolationType":2,"interpolatorId":53,"value":-103.59172058105469},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":54,"value":-103.59172058105469},{"_t":"KeyFrameDouble","frame":255,"interpolationType":2,"interpolatorId":53,"value":-34.86000061035156},{"_t":"KeyedObject","objectId":12},{"_t":"KeyedProperty","propertyKey":18},{"_t":"KeyFrameDouble","frame":90},{"_t":"KeyFrameDouble","frame":103,"value":1},{"_t":"KeyFrameDouble","frame":116},{"_t":"KeyFrameDouble","frame":169,"value":1},{"_t":"KeyFrameDouble","frame":176},{"_t":"KeyFrameDouble","frame":219,"value":1},{"_t":"KeyFrameDouble","frame":234},{"_t":"KeyedObject","objectId":6},{"_t":"KeyedProperty","propertyKey":16},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyFrameDouble","frame":210,"interpolationType":1,"value":1},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53,"value":1},{"_t":"KeyFrameDouble","frame":210,"interpolationType":1,"value":1},{"_t":"KeyedProperty","propertyKey":13},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":55,"value":16.1885986328125},{"_t":"KeyFrameDouble","frame":105,"interpolationType":2,"interpolatorId":56,"value":10.7515869140625},{"_t":"KeyFrameDouble","frame":120,"interpolationType":2,"interpolatorId":53,"value":-1.6654052734375},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":57,"value":-1.6654052734375},{"_t":"KeyFrameDouble","frame":255,"interpolationType":2,"interpolatorId":55,"value":16.190000534057617},{"_t":"KeyedProperty","propertyKey":14},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":55,"value":123.04345703125},{"_t":"KeyFrameDouble","frame":105,"interpolationType":2,"interpolatorId":56,"value":138.785888671875},{"_t":"KeyFrameDouble","frame":120,"interpolationType":2,"interpolatorId":53,"value":114.42529296875},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":57,"value":114.42529296875},{"_t":"KeyFrameDouble","frame":255,"interpolationType":2,"interpolatorId":55,"value":123.04000091552734},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":53},{"_t":"KeyFrameDouble","frame":210,"interpolationType":1},{"_t":"LinearAnimation","name":"slowDance","duration":300,"loopValue":1,"workStart":90,"workEnd":210,"enableWorkArea":1},{"_t":"KeyedObject","objectId":5},{"_t":"KeyedProperty","propertyKey":13},{"_t":"KeyFrameDouble","frame":120,"interpolationType":2,"interpolatorId":53,"value":-65.42431640625},{"_t":"KeyFrameDouble","frame":180,"interpolationType":2,"interpolatorId":53,"value":-65.42431640625},{"_t":"KeyedProperty","propertyKey":14},{"_t":"KeyFrameDouble","frame":120,"interpolationType":2,"interpolatorId":53,"value":5.483642578125},{"_t":"KeyFrameDouble","frame":150,"interpolationType":2,"interpolatorId":53,"value":-29.603271484375},{"_t":"KeyFrameDouble","frame":180,"interpolationType":2,"interpolatorId":53,"value":5.483642578125},{"_t":"KeyedObject","objectId":37},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":41,"interpolationType":2,"interpolatorId":53,"value":0.9805783629417419},{"_t":"KeyFrameDouble","frame":101,"interpolationType":2,"interpolatorId":53,"value":0.6647435426712036},{"_t":"KeyFrameDouble","frame":161,"interpolationType":2,"interpolatorId":53,"value":0.9805709719657898},{"_t":"KeyFrameDouble","frame":221,"interpolationType":2,"interpolatorId":53,"value":0.6647435426712036},{"_t":"KeyedObject","objectId":33},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":44,"interpolationType":2,"interpolatorId":53,"value":-2.7244415283203125},{"_t":"KeyFrameDouble","frame":104,"interpolationType":2,"interpolatorId":53,"value":-3.1788015365600586},{"_t":"KeyFrameDouble","frame":164,"interpolationType":2,"interpolatorId":53,"value":-2.7244362831115723},{"_t":"KeyFrameDouble","frame":224,"interpolationType":2,"interpolatorId":53,"value":-3.178802967071533},{"_t":"KeyedObject","objectId":16},{"_t":"KeyedProperty","propertyKey":18},{"_t":"KeyFrameDouble","frame":90,"value":1},{"_t":"KeyFrameDouble","frame":120},{"_t":"KeyFrameDouble","frame":150,"value":1},{"_t":"KeyFrameDouble","frame":210,"value":1},{"_t":"KeyedObject","objectId":8},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":44,"interpolationType":2,"interpolatorId":53,"value":2.670842409133911},{"_t":"KeyFrameDouble","frame":104,"interpolationType":2,"interpolatorId":53,"value":3.0293006896972656},{"_t":"KeyFrameDouble","frame":164,"interpolationType":2,"interpolatorId":53,"value":2.6708500385284424},{"_t":"KeyFrameDouble","frame":224,"interpolationType":2,"interpolatorId":53,"value":3.0292980670928955},{"_t":"KeyedObject","objectId":35},{"_t":"KeyedProperty","propertyKey":16},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":58,"value":1.0499999523162842},{"_t":"KeyFrameDouble","frame":120,"interpolationType":2,"interpolatorId":53,"value":0.949999988079071},{"_t":"KeyFrameDouble","frame":150,"interpolationType":2,"interpolatorId":53,"value":1.0499999523162842},{"_t":"KeyFrameDouble","frame":180,"interpolationType":2,"interpolatorId":53,"value":0.949999988079071},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":53,"value":1.0499999523162842},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":58,"value":0.949999988079071},{"_t":"KeyFrameDouble","frame":120,"interpolationType":2,"interpolatorId":53,"value":1.0499999523162842},{"_t":"KeyFrameDouble","frame":150,"interpolationType":2,"interpolatorId":53,"value":0.949999988079071},{"_t":"KeyFrameDouble","frame":180,"interpolationType":2,"interpolatorId":53,"value":1.0499999523162842},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":53,"value":0.949999988079071},{"_t":"KeyedProperty","propertyKey":15},{"_t":"KeyFrameDouble","frame":40,"interpolationType":2,"interpolatorId":53,"value":0.31098276376724243},{"_t":"KeyFrameDouble","frame":100,"interpolationType":2,"interpolatorId":53,"value":-0.14781083166599274},{"_t":"KeyFrameDouble","frame":160,"interpolationType":2,"interpolatorId":53,"value":0.31097885966300964},{"_t":"KeyFrameDouble","frame":220,"interpolationType":2,"interpolatorId":53,"value":-0.14781193435192108},{"_t":"KeyedObject","objectId":7},{"_t":"KeyedProperty","propertyKey":16},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":1},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":1},{"_t":"KeyedObject","objectId":12},{"_t":"KeyedProperty","propertyKey":18},{"_t":"KeyFrameDouble","frame":90},{"_t":"KeyFrameDouble","frame":120,"value":1},{"_t":"KeyFrameDouble","frame":150},{"_t":"KeyFrameDouble","frame":210},{"_t":"KeyedObject","objectId":6},{"_t":"KeyedProperty","propertyKey":16},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":1},{"_t":"KeyFrameDouble","frame":210,"interpolationType":1,"value":1},{"_t":"KeyedProperty","propertyKey":17},{"_t":"KeyFrameDouble","frame":90,"interpolationType":1,"value":1},{"_t":"KeyFrameDouble","frame":210,"interpolationType":1,"value":1},{"_t":"KeyedProperty","propertyKey":13},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":59,"value":9.9866943359375},{"_t":"KeyFrameDouble","frame":120,"interpolationType":2,"interpolatorId":60,"value":16.7772216796875},{"_t":"KeyFrameDouble","frame":150,"interpolationType":2,"interpolatorId":61,"value":27.0985107421875},{"_t":"KeyFrameDouble","frame":180,"interpolationType":2,"interpolatorId":62,"value":13.869140625},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":59,"value":9.9866943359375},{"_t":"KeyedProperty","propertyKey":14},{"_t":"KeyFrameDouble","frame":90,"interpolationType":2,"interpolatorId":59,"value":119.466064453125},{"_t":"KeyFrameDouble","frame":120,"interpolationType":2,"interpolatorId":60,"value":143.946044921875},{"_t":"KeyFrameDouble","frame":150,"interpolationType":2,"interpolatorId":61,"value":112.830322265625},{"_t":"KeyFrameDouble","frame":180,"interpolationType":2,"interpolatorId":62,"value":137.41943359375},{"_t":"KeyFrameDouble","frame":210,"interpolationType":2,"interpolatorId":59,"value":119.466064453125},{"_t":"StateMachine","name":"birb"},{"_t":"StateMachineBool","name":"dance"},{"_t":"StateMachineTrigger","name":"look up"},{"_t":"StateMachineLayer","name":"Layer 1"},{"_t":"AnyState"},{"_t":"AnimationState","animationId":1},{"_t":"StateTransition","stateToId":5,"flags":12,"duration":250,"exitTime":100},{"_t":"TransitionBoolCondition","inputId":0,"opValue":1},{"_t":"StateTransition","stateToId":2,"flags":12,"duration":250,"exitTime":100},{"_t":"TransitionBoolCondition","inputId":0},{"_t":"AnimationState","animationId":2},{"_t":"StateTransition","stateToId":5,"duration":200,"exitTime":500},{"_t":"TransitionBoolCondition","inputId":0,"opValue":1},{"_t":"StateTransition","stateToId":1,"duration":100},{"_t":"TransitionTriggerCondition","inputId":1},{"_t":"ExitState"},{"_t":"EntryState"},{"_t":"StateTransition","stateToId":5},{"_t":"AnimationState","animationId":0},{"_t":"StateTransition","stateToId":2,"flags":24,"duration":200,"exitTime":50},{"_t":"TransitionBoolCondition","inputId":0},{"_t":"StateTransition","stateToId":1,"duration":100},{"_t":"TransitionTriggerCondition","inputId":1}]};
+</script>
+<script>
+"use strict";
+/* Minimal vector-animation runtime that plays the decoded scene data above.
+   Implements: transform hierarchy, bones, IK / transform / translation constraints,
+   rectangles, ellipses, stars, point paths, fills, strokes, gradients, trim paths,
+   clipping, images, keyframe animation with cubic easing, and state machines. */
+
+const DEF = SCENE.defaults, PROP = SCENE.props;
+const PI = Math.PI, TAU = PI * 2;
+
+// ---------- math ----------
+const IDENT = [1, 0, 0, 1, 0, 0];
+const mul = (a, b) => [
+  a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1],
+  a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3],
+  a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+function inv(m) {
+  const det = m[0] * m[3] - m[1] * m[2];
+  if (det === 0) return IDENT.slice();
+  const id = 1 / det;
+  return [m[3] * id, -m[1] * id, -m[2] * id, m[0] * id,
+    (m[2] * m[5] - m[3] * m[4]) * id, (m[1] * m[4] - m[0] * m[5]) * id];
+}
+const xf = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+const xdir = (m, x, y) => [m[0] * x + m[2] * y, m[1] * x + m[3] * y];
+function compose(c) {
+  const cs = Math.cos(c.rotation), sn = Math.sin(c.rotation);
+  const m = [cs * c.scaleX, sn * c.scaleX, -sn * c.scaleY, cs * c.scaleY, c.x, c.y];
+  if (c.skew) { m[2] = m[0] * c.skew + m[2]; m[3] = m[1] * c.skew + m[3]; }
+  return m;
+}
+function decompose(m) {
+  const [m0, m1, m2, m3] = m;
+  const denom = m0 * m0 + m1 * m1, scaleX = Math.sqrt(denom);
+  return {
+    x: m[4], y: m[5], rotation: Math.atan2(m1, m0), scaleX,
+    scaleY: scaleX === 0 ? 0 : (m0 * m3 - m2 * m1) / scaleX,
+    skew: Math.atan2(m0 * m2 + m1 * m3, denom)
+  };
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// ---------- cubic ease (bezier solver) ----------
+function makeCubic(x1, y1, x2, y2) {
+  const A = (a1, a2) => 1 - 3 * a2 + 3 * a1, B = (a1, a2) => 3 * a2 - 6 * a1, C = a1 => 3 * a1;
+  const calc = (t, a1, a2) => ((A(a1, a2) * t + B(a1, a2)) * t + C(a1)) * t;
+  const slope = (t, a1, a2) => 3 * A(a1, a2) * t * t + 2 * B(a1, a2) * t + C(a1);
+  const N = 11, step = 1 / (N - 1), table = new Float32Array(N);
+  for (let i = 0; i < N; i++) table[i] = calc(i * step, x1, x2);
+  function getT(x) {
+    let start = 0, cur = 1;
+    const last = N - 1;
+    for (; cur !== last && table[cur] <= x; ++cur) start += step;
+    --cur;
+    const dist = (x - table[cur]) / (table[cur + 1] - table[cur]);
+    let guess = start + dist * step;
+    const s = slope(guess, x1, x2);
+    if (s >= 0.001) {
+      for (let i = 0; i < 4; i++) {
+        const sl = slope(guess, x1, x2);
+        if (sl === 0) return guess;
+        guess -= (calc(guess, x1, x2) - x) / sl;
+      }
+      return guess;
+    } else if (s === 0) return guess;
+    let a = start, b = start + step, t, cx, i = 0;
+    do {
+      t = a + (b - a) / 2; cx = calc(t, x1, x2) - x;
+      if (cx > 0) b = t; else a = t;
+    } while (Math.abs(cx) > 1e-7 && ++i < 10);
+    return t;
+  }
+  return x => calc(getT(x), y1, y2);
+}
+
+// ---------- scene decoding ----------
+// ---------- Pipit's parts: original art, one SVG per rig slot ----------
+// Each part keeps the size of the slot it fills, so the bones place it. They are
+// shaded like soft clay (core shadow, bounce light, rim, specular, grain) and
+// rasterised once at 3x, so the canvas stays crisp and every frame is a blit.
+const C = {
+  hi: "#ffd9ad", body: "#ff9447", mid: "#f9752e", lo: "#d9531c", deep: "#a5370f",
+  belly: "#ffffff", bellyMid: "#fff4e8", bellyLo: "#f6d3b0",
+  leg: "#57336f", legHi: "#8a63a8", legLo: "#2c163d",
+  beakHi: "#ffe7a1", beak: "#ffbe2e", beakLo: "#d97a0c",
+  eye: "#160c1c", rim: "#ffb067", blush: "#ff6f86", bounce: "#ffb38a",
+};
+// Shared defs: blurs and the clay grain
+const blur = (id, s) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${s}"/></filter>`;
+const GRAIN = `<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7"/>
+  <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.12  0 0 0 0 0.02  0.5 0 0 0 -0.18"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
+const DEFS = (extra = "") => `<defs>${blur("b1", 1)}${blur("b2", 2)}${blur("b4", 4)}${blur("b8", 8)}${blur("b14", 14)}${blur("b24", 24)}${GRAIN}${extra}</defs>`;
+
+// A clay-shaded blob: base gradient, core shadow, bounce, rim and a soft specular,
+// all clipped to the shape. light = where the key light sits, 0..1 of the box.
+function clay(id, d, box, { base, hi = C.hi, mid = C.body, lo = C.lo, deep = C.deep, bounce = C.bounce, spec = 0.55, grain = true, specAt = [0.32, 0.22], specR = [0.22, 0.11], specRot = -30 }) {
+  const [x, y, w, h] = box, cx = x + w / 2, cy = y + h / 2, R = Math.max(w, h);
+  const sx = x + w * specAt[0], sy = y + h * specAt[1];
+  return `
+  <clipPath id="${id}c"><path d="${d}"/></clipPath>
+  <radialGradient id="${id}g" gradientUnits="userSpaceOnUse" cx="${x + w * 0.36}" cy="${y + h * 0.3}" r="${R * 0.85}">
+    <stop offset="0" stop-color="${hi}"/><stop offset=".32" stop-color="${base || mid}"/><stop offset=".7" stop-color="${lo}"/><stop offset="1" stop-color="${deep}"/></radialGradient>
+  <path d="${d}" fill="url(#${id}g)"/>
+  <g clip-path="url(#${id}c)">
+    <ellipse cx="${cx + w * 0.28}" cy="${cy + h * 0.42}" rx="${w * 0.62}" ry="${h * 0.42}" fill="${deep}" opacity=".38" filter="url(#b${R > 150 ? 24 : R > 60 ? 8 : 4})"/>
+    <path d="${d}" fill="none" stroke="${bounce}" stroke-width="${Math.max(3, R * 0.05)}" opacity=".55" filter="url(#b${R > 150 ? 8 : 2})" transform="translate(${w * 0.015} ${h * 0.02})"/>
+    <path d="${d}" fill="none" stroke="${deep}" stroke-width="${Math.max(2, R * 0.03)}" opacity=".35" filter="url(#b${R > 150 ? 4 : 1})"/>
+    <ellipse cx="${sx}" cy="${sy}" rx="${w * specR[0]}" ry="${h * specR[1]}" transform="rotate(${specRot} ${sx} ${sy})" fill="#fff" opacity="${spec}" filter="url(#b${R > 150 ? 8 : R > 60 ? 4 : 2})"/>
+    ${grain ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" filter="url(#grain)" opacity=".2"/>` : ""}
+  </g>`;
+}
+
+const BODY = "M156 4 A148 148 0 1 1 155.9 4Z";
+const BELLY = "M70 262 C70 204 110 174 156 174 C202 174 242 204 242 262 C242 316 70 316 70 262Z";
+const WING = "M30 10 C62 0 98 30 101 70 C103 90 97 107 86 112 C79 116 73 111 71 104 C67 114 57 117 50 109 C44 115 31 113 29 101 C13 85 5 61 8 40 C10 24 18 14 30 10Z";
+// The grooves between the wing's three feathers: a shadow line with a lit edge beside it
+const grooves = (deep, lit) => `
+  <path d="M71 104 C70 86 65 72 56 60 M50 109 C46 91 39 79 28 69" fill="none" stroke="${deep}" stroke-width="4" stroke-linecap="round" opacity=".5" filter="url(#b2)"/>
+  <path d="M74 103 C73 86 68 72 59 59 M53 108 C49 90 42 78 31 67" fill="none" stroke="${lit}" stroke-width="2" stroke-linecap="round" opacity=".45" filter="url(#b1)"/>`;
+const LEAF_C = "M49 106 C36 82 35 40 52 6 C66 36 64 82 49 106Z";
+const LEAF_L = "M46 106 C28 94 11 72 10 45 C29 53 42 76 46 106Z";
+const LEAF_R = "M52 106 C63 88 77 68 90 54 C89 78 73 98 52 106Z";
+// Feet: a heel and three rounded toes, pointing right (mirrored for the left foot)
+const FOOT = "M8 38 C6 22 18 10 36 9 C54 8 70 14 79 24 C88 32 90 40 86 45 C84 47.5 80 47.5 77.5 45.5 C75 48 70 48 67.5 45.5 C65 48 60 48 57 45.5 L16 46.5 C11 46.5 8.5 43 8 38Z";
+const toes = `<path d="M67.5 45 C66 40 65 36 63 33 M77.5 45 C77 40 75 36 72 32" fill="none" stroke="${C.legLo}" stroke-width="2.6" stroke-linecap="round" opacity=".6" filter="url(#b1)"/>
+  <ellipse cx="62" cy="41" rx="3" ry="2" fill="${C.legHi}" opacity=".6" filter="url(#b1)"/><ellipse cx="72" cy="41" rx="3" ry="2" fill="${C.legHi}" opacity=".6" filter="url(#b1)"/><ellipse cx="82" cy="40" rx="2.6" ry="2" fill="${C.legHi}" opacity=".6" filter="url(#b1)"/>`;
+// Legs: a rounded tube, lit on its left
+const leg = (w, h, x0, tw) => DEFS(`<linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="${C.legLo}"/><stop offset=".3" stop-color="${C.legHi}"/><stop offset=".55" stop-color="${C.leg}"/><stop offset="1" stop-color="${C.legLo}"/></linearGradient>`) +
+  `<rect x="${x0}" y="0" width="${tw}" height="${h}" rx="${tw / 2}" fill="url(#t)"/>
+   <rect x="${x0 + tw * 0.24}" y="${tw * 0.4}" width="${tw * 0.14}" height="${h - tw * 0.8}" rx="2" fill="#fff" opacity=".22" filter="url(#b1)"/>`;
+
+const PARTS = {
+  // 1 body: the round of the bird, a raised belly patch, and the lighting over both
+  1: [312, 305, DEFS(`
+      <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${C.belly}"/><stop offset=".55" stop-color="${C.bellyMid}"/><stop offset="1" stop-color="${C.bellyLo}"/></linearGradient>
+      <clipPath id="k"><path d="${BODY}"/></clipPath><clipPath id="kb"><path d="${BELLY}"/></clipPath>
+      <radialGradient id="g" gradientUnits="userSpaceOnUse" cx="112" cy="84" r="250"><stop offset="0" stop-color="${C.hi}"/><stop offset=".3" stop-color="${C.body}"/><stop offset=".62" stop-color="${C.mid}"/><stop offset=".86" stop-color="${C.lo}"/><stop offset="1" stop-color="${C.deep}"/></radialGradient>`) + `
+    <path d="${BODY}" fill="url(#g)"/>
+    <g clip-path="url(#k)">
+      <ellipse cx="236" cy="236" rx="150" ry="130" fill="${C.deep}" opacity=".3" filter="url(#b24)"/>
+      <path d="${BELLY}" transform="translate(5 9)" fill="${C.deep}" opacity=".45" filter="url(#b8)"/>
+      <path d="${BELLY}" fill="url(#bg)"/>
+      <g clip-path="url(#kb)">
+        <path d="${BELLY}" fill="none" stroke="#fff" stroke-width="6" opacity=".9" filter="url(#b2)" transform="translate(-1 2)"/>
+        <ellipse cx="206" cy="296" rx="80" ry="44" fill="${C.bellyLo}" opacity=".75" filter="url(#b14)"/>
+        <ellipse cx="128" cy="212" rx="54" ry="22" fill="#fff" opacity=".7" filter="url(#b8)"/>
+      </g>
+      <path d="${BODY}" fill="none" stroke="${C.bounce}" stroke-width="16" opacity=".55" filter="url(#b8)" transform="translate(4 6)"/>
+      <path d="${BODY}" fill="none" stroke="${C.deep}" stroke-width="6" opacity=".4" filter="url(#b4)"/>
+      <ellipse cx="104" cy="68" rx="62" ry="32" transform="rotate(-32 104 68)" fill="#fff" opacity=".42" filter="url(#b14)"/>
+      <ellipse cx="96" cy="62" rx="20" ry="10" transform="rotate(-32 96 62)" fill="#fff" opacity=".65" filter="url(#b4)"/>
+      <mask id="nb"><rect width="312" height="305" fill="#fff"/><path d="${BELLY}" fill="#000"/></mask>
+      <rect width="312" height="305" fill="#fff" filter="url(#grain)" opacity=".18" mask="url(#nb)"/>
+    </g>`],
+
+  // 0 front wing
+  0: [108, 118, DEFS() + clay("w", WING, [6, 4, 98, 112], { base: C.body, lo: C.mid, spec: 0.5, specAt: [0.34, 0.2], specR: [0.3, 0.1] }) + grooves(C.deep, C.hi)],
+  // 15 back wing, behind the body: in its shadow, mirrored
+  15: [146, 148, DEFS() + (`<g transform="translate(146 2) scale(-1 1)">${clay("w", WING, [6, 4, 98, 112], { base: C.mid, hi: C.body, lo: C.lo, deep: "#7d2709", spec: 0.25 })}${grooves("#7d2709", C.body)}</g>`)],
+
+  // 2 eyes open: glossy, with a warm bounce on the lower rim and a soft socket
+  2: [185, 84, DEFS(`<radialGradient id="e" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#4b3656"/><stop offset=".55" stop-color="#1d1024"/><stop offset="1" stop-color="${C.eye}"/></radialGradient>`) +
+    [[28, 37, 21, 26], [153, 41, 22, 27]].map(([x, y, rx, ry], i) => `
+     <ellipse cx="${x + 1}" cy="${y + 3}" rx="${rx + 2.5}" ry="${ry + 2.5}" fill="${C.deep}" opacity=".45" filter="url(#b2)"/>
+     <clipPath id="ec${i}"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/></clipPath>
+     <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#e)"/>
+     <g clip-path="url(#ec${i})">
+       <path d="M${x - rx * 0.75} ${y + ry * 0.45} A${rx} ${ry} 0 0 0 ${x + rx * 0.8} ${y + ry * 0.4}" fill="none" stroke="${C.rim}" stroke-width="3.2" stroke-linecap="round" opacity=".9" filter="url(#b1)"/>
+       <ellipse cx="${x - 4}" cy="${y - 6}" rx="${rx * 0.7}" ry="${ry * 0.6}" fill="#fff" opacity=".08" filter="url(#b4)"/>
+     </g>
+     <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#ff9a4a" stroke-width="1.6" opacity=".85"/>
+     <ellipse cx="${x + 7}" cy="${y - 10}" rx="7.5" ry="7" fill="#fff"/>
+     <circle cx="${x - 8}" cy="${y + 10}" r="3" fill="#fff" opacity=".8"/>
+     <path d="M${x - rx * 0.7} ${y - ry * 0.55} A${rx} ${ry} 0 0 1 ${x + rx * 0.2} ${y - ry * 0.97}" fill="none" stroke="#fff" stroke-width="2" opacity=".3" filter="url(#b1)"/>`).join("")],
+
+  // 12 eyes closed: two smiling lids with a soft crease shadow
+  12: [185, 36, DEFS() + `
+    <path d="M8 27 Q28 3 48 27 M131 29 Q152 5 173 29" fill="none" stroke="${C.deep}" stroke-width="9" stroke-linecap="round" opacity=".35" filter="url(#b2)" transform="translate(1 3)"/>
+    <path d="M8 26 Q28 2 48 26 M131 28 Q152 4 173 28" fill="none" stroke="${C.eye}" stroke-width="7" stroke-linecap="round"/>`],
+
+  // 5 face: blush and a 3D beak with its contact shadow
+  5: [233, 177, DEFS(`
+      <radialGradient id="k" gradientUnits="userSpaceOnUse" cx="104" cy="102" r="48"><stop offset="0" stop-color="${C.beakHi}"/><stop offset=".45" stop-color="${C.beak}"/><stop offset="1" stop-color="${C.beakLo}"/></radialGradient>
+      <clipPath id="kc"><path d="M88 106 C88 92 140 92 140 106 C140 122 124 143 114 146 C104 143 88 122 88 106Z"/></clipPath>`) + `
+    <ellipse cx="34" cy="100" rx="25" ry="15" fill="${C.blush}" opacity=".55" filter="url(#b8)"/>
+    <ellipse cx="194" cy="106" rx="25" ry="15" fill="${C.blush}" opacity=".55" filter="url(#b8)"/>
+    <path d="M88 106 C88 92 140 92 140 106 C140 122 124 143 114 146 C104 143 88 122 88 106Z" transform="translate(5 9)" fill="${C.deep}" opacity=".5" filter="url(#b4)"/>
+    <path d="M88 106 C88 92 140 92 140 106 C140 122 124 143 114 146 C104 143 88 122 88 106Z" fill="url(#k)"/>
+    <g clip-path="url(#kc)">
+      <path d="M90 116 C102 124 126 124 138 116" fill="none" stroke="#9a4d06" stroke-width="3" stroke-linecap="round" opacity=".55" filter="url(#b1)"/>
+      <path d="M90 118 C102 126 126 126 138 118 L140 150 L88 150Z" fill="${C.beakLo}" opacity=".35"/>
+      <ellipse cx="128" cy="130" rx="16" ry="20" fill="#9a4d06" opacity=".3" filter="url(#b4)"/>
+      <ellipse cx="104" cy="100" rx="13" ry="5" transform="rotate(-8 104 100)" fill="#fff" opacity=".85" filter="url(#b2)"/>
+    </g>`],
+
+  // 14 crest: three clay leaves with a midrib each
+  14: [98, 108, DEFS() + (
+      clay("l", LEAF_L, [10, 45, 36, 61], { base: C.mid, spec: 0.35, grain: false }) +
+      clay("r", LEAF_R, [52, 54, 38, 52], { base: C.mid, spec: 0.3, grain: false }) +
+      clay("m", LEAF_C, [35, 6, 31, 100], { base: C.body, spec: 0.5, grain: false, specAt: [0.3, 0.3], specR: [0.18, 0.2], specRot: -10 })) + `
+    <path d="M50 98 C47 72 48 44 52 20" fill="none" stroke="${C.deep}" stroke-width="2.5" stroke-linecap="round" opacity=".45" filter="url(#b1)"/>
+    <path d="M44 100 C34 86 24 70 18 56 M54 100 C64 86 74 74 84 62" fill="none" stroke="${C.deep}" stroke-width="2" stroke-linecap="round" opacity=".35" filter="url(#b1)"/>`],
+
+  // 13 the side tuft slot stays empty: Pipit has a clean round head
+  13: [86, 83, ``],
+
+  // legs: chunky clay tubes
+  3: [35, 65, leg(35, 65, 6, 23)],
+  4: [35, 65, leg(35, 65, 6, 23)],
+  6: [36, 53, leg(36, 53, 7, 22)],
+  7: [36, 53, leg(36, 53, 7, 22)],
+
+  // feet: 9 points right, 11 left
+  9: [90, 48, DEFS() + (clay("f", FOOT, [7, 8, 82, 40], { base: C.leg, hi: C.legHi, mid: C.leg, lo: C.legLo, deep: "#1c0c28", bounce: C.legHi, spec: 0.35, grain: false })) + toes],
+  11: [90, 48, DEFS() + (`<g transform="translate(90 0) scale(-1 1)">${clay("f", FOOT, [7, 8, 82, 40], { base: C.leg, hi: C.legHi, mid: C.leg, lo: C.legLo, deep: "#1c0c28", bounce: C.legHi, spec: 0.35, grain: false })}${toes}</g>`)],
+
+  // 10 where the legs meet the body: soft little thighs
+  10: [46, 43, DEFS() + (clay("h", "M4 20 C4 6 14 2 23 2 C32 2 42 6 42 20 C42 34 34 41 23 41 C12 41 4 34 4 20Z", [4, 2, 38, 39], { base: C.mid, spec: 0.3 }))],
+};
+const K = 3;
+const IMAGES = [];
+for (const [id, [w, h, body]] of Object.entries(PARTS)) {
+  const im = new Image();
+  im.lw = w; im.lh = h;
+  im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w * K}" height="${h * K}" viewBox="0 0 ${w} ${h}">${body}</svg>`);
+  IMAGES[id] = im;
+}
+const asColor = v => typeof v === "string" ? parseInt(v.slice(1), 16) >>> 0 : v >>> 0;
+
+function buildFile(list) {
+  const artboards = [];
+  let ab = null, anim = null, ko = null, kp = null, sm = null, layer = null, state = null, tr = null;
+  for (const o of list) {
+    switch (o._t) {
+      case "Artboard":
+        ab = { objects: [o], animations: [], stateMachines: [], name: o.name };
+        artboards.push(ab); break;
+      case "LinearAnimation":
+        anim = Object.assign({}, DEF.LinearAnimation, o, { keyed: [] }); ab.animations.push(anim); break;
+      case "KeyedObject": ko = { objectId: o.objectId || 0, props: [] }; anim.keyed.push(ko); break;
+      case "KeyedProperty": kp = { key: o.propertyKey, name: PROP[o.propertyKey], frames: [] }; ko.props.push(kp); break;
+      case "KeyFrameDouble": {
+        const k = Object.assign({}, DEF.KeyFrameDouble, o);
+        k.seconds = k.frame / anim.fps;
+        if (k.interpolatorId === undefined) k.interpolatorId = -1;
+        kp.frames.push(k); break;
+      }
+      case "StateMachine": sm = { name: o.name, inputs: [], layers: [] }; ab.stateMachines.push(sm); break;
+      case "StateMachineBool": sm.inputs.push({ name: o.name, type: "bool", value: !!o.value }); break;
+      case "StateMachineNumber": sm.inputs.push({ name: o.name, type: "number", value: o.value || 0 }); break;
+      case "StateMachineTrigger": sm.inputs.push({ name: o.name, type: "trigger" }); break;
+      case "StateMachineLayer": layer = { name: o.name, states: [] }; sm.layers.push(layer); break;
+      case "AnyState": case "EntryState": case "ExitState": case "AnimationState":
+        state = Object.assign({ kind: o._t, transitions: [] }, DEF[o._t] || {}, o); layer.states.push(state); break;
+      case "StateTransition":
+        tr = Object.assign({ conditions: [] }, DEF.StateTransition, o); state.transitions.push(tr); break;
+      case "TransitionBoolCondition": case "TransitionTriggerCondition": case "TransitionNumberCondition":
+        tr.conditions.push(Object.assign({ kind: o._t, opValue: 0 }, o)); break;
+      default:
+        if (ab) ab.objects.push(o);
+    }
+  }
+  for (const a of artboards) {
+    for (const s of a.stateMachines) for (const l of s.layers) for (const st of l.states) {
+      if (st.kind === "AnimationState") st.animation = a.animations[st.animationId];
+      for (const t of st.transitions) {
+        t.to = l.states[t.stateToId];
+        t.durationIsPct = (t.flags & 2) !== 0; t.enableExitTime = (t.flags & 4) !== 0;
+        t.exitIsPct = (t.flags & 8) !== 0; t.pauseOnExit = (t.flags & 16) !== 0;
+        t.disabled = (t.flags & 1) !== 0; t.earlyExit = (t.flags & 32) !== 0;
+      }
+    }
+  }
+  return artboards;
+}
+
+const TRANSFORM = new Set(["Node", "Shape", "Image", "Bone", "RootBone", "Rectangle", "Ellipse", "Star", "Polygon", "PointsPath"]);
+const PATHS = new Set(["Rectangle", "Ellipse", "Star", "Polygon", "PointsPath"]);
+const BLEND = { 3: "source-over", 14: "screen", 15: "overlay", 16: "darken", 17: "lighten", 18: "color-dodge",
+  19: "color-burn", 20: "hard-light", 21: "soft-light", 22: "difference", 23: "exclusion", 24: "multiply",
+  25: "hue", 26: "saturation", 27: "color", 28: "luminosity" };
+
+// ---------- artboard instance ----------
+class ArtboardInstance {
+  constructor(src) {
+    this.src = src;
+    const objs = this.objs = src.objects.map(o => Object.assign({}, DEF[o._t] || {}, o));
+    const root = this.root = objs[0];
+    root.world = IDENT; root.renderOpacity = root.opacity;
+    for (const o of objs) { o.children = []; }
+    for (let i = 1; i < objs.length; i++) {
+      const o = objs[i]; o.idx = i;
+      if (o.parentId !== undefined && objs[o.parentId]) { o.parent = objs[o.parentId]; o.parent.children.push(o); }
+    }
+    this.drawables = [];
+    for (let i = 0; i < objs.length; i++) {
+      const o = objs[i], p = o.parent;
+      switch (o._t) {
+        case "Fill": case "Stroke": (p.paints || (p.paints = [])).push(o); break;
+        case "SolidColor": case "LinearGradient": case "RadialGradient": p.mutator = o; o.stops = []; break;
+        case "GradientStop": p.stops.push(o); break;
+        case "StraightVertex": (p.vertices || (p.vertices = [])).push(o); break;
+        case "IKConstraint": case "TransformConstraint": case "TranslationConstraint":
+          (p.constraints || (p.constraints = [])).push(o);
+          o.target = o.targetId !== undefined ? objs[o.targetId] : null; break;
+        case "ClippingShape": (p.clips || (p.clips = [])).push(o); o.source = objs[o.sourceId]; break;
+        case "TrimPath": p.trim = o; break;
+        case "CubicEaseInterpolator": o.ease = makeCubic(o.x1, o.y1, o.x2, o.y2); break;
+        case "Shape": case "Image": this.drawables.push(o); break;
+      }
+      if (PATHS.has(o._t)) {
+        let s = p; while (s && s._t !== "Shape") s = s.parent;
+        if (s) (s.paths || (s.paths = [])).push(o);
+      }
+      if (o._t === "Image") o.img = IMAGES[o.assetId];
+    }
+    for (const o of objs) if (o._t === "IKConstraint") this.buildIK(o);
+    for (const o of objs) if (o.mutator && o.mutator.stops) o.mutator.stops.sort((a, b) => a.position - b.position);
+    this.setup = objs.map(o => Object.assign({}, o));
+  }
+
+  buildIK(k) {
+    const tip = k.parent, bones = [tip];
+    let b = tip, count = k.parentBoneCount;
+    while (b.parent && (b.parent._t === "Bone" || b.parent._t === "RootBone") && count > 0) {
+      count--; b = b.parent; bones.push(b);
+    }
+    k.chain = bones.reverse().map((bone, index) => ({ bone, index, angle: 0 }));
+  }
+
+  // ----- world transform pass -----
+  update() { this.visit(this.root); }
+  visit(o) {
+    for (const c of o.children) {
+      if (!TRANSFORM.has(c._t)) continue;
+      const isBone = c._t === "Bone";
+      c.local = compose({ x: isBone ? c.parent.length : c.x, y: isBone ? 0 : c.y,
+        rotation: c.rotation, scaleX: c.scaleX, scaleY: c.scaleY, skew: 0 });
+      c.world = mul(c.parent.world, c.local);
+      c.renderOpacity = c.parent.renderOpacity * c.opacity;
+      if (c.constraints) for (const k of c.constraints) this.constrain(k, c);
+      this.visit(c);
+    }
+  }
+  constrain(k, c) {
+    if (k._t === "IKConstraint") return this.ik(k);
+    if (k._t === "TransformConstraint") {
+      const t = k.target; if (!t || !t.world) return;
+      let B = t.world;
+      if (k.sourceSpaceValue === 1) B = mul(inv(t.parent.world), B);
+      if (k.destSpaceValue === 1) B = mul(c.parent.world, B);
+      const from = decompose(c.world), to = decompose(B);
+      const aA = from.rotation % TAU, aB = to.rotation % TAU;
+      let diff = aB - aA;
+      if (diff > PI) diff -= TAU; else if (diff < -PI) diff += TAU;
+      const s = k.strength, si = 1 - s;
+      to.rotation = aA + diff * s;
+      to.x = from.x * si + to.x * s; to.y = from.y * si + to.y * s;
+      to.scaleX = from.scaleX * si + to.scaleX * s; to.scaleY = from.scaleY * si + to.scaleY * s;
+      to.skew = from.skew * si + to.skew * s;
+      c.world = compose(to);
+      return;
+    }
+    if (k._t === "TranslationConstraint") {
+      const t = k.target, A = c.world;
+      let bx = A[4], by = A[5];
+      if (t && t.world) {
+        let B = t.world;
+        if (k.sourceSpaceValue === 1) B = mul(inv(t.parent.world), B);
+        bx = B[4]; by = B[5];
+        bx = k.doesCopy ? bx * k.copyFactor : (k.destSpaceValue === 1 ? 0 : A[4]);
+        by = k.doesCopyY ? by * k.copyFactorY : (k.destSpaceValue === 1 ? 0 : A[5]);
+        if (k.destSpaceValue === 1) [bx, by] = xf(c.parent.world, bx, by);
+      }
+      const s = k.strength;
+      c.world = c.world.slice(); c.world[4] = A[4] * (1 - s) + bx * s; c.world[5] = A[5] * (1 - s) + by * s;
+    }
+  }
+  // ----- IK -----
+  rotateLink(fk, r) {
+    const b = fk.bone;
+    b.local = compose(Object.assign({}, fk.tc, { rotation: r }));
+    b.world = mul(b.parent.world, b.local);
+  }
+  ik(k) {
+    const t = k.target; if (!t || !t.world) return;
+    const wt = [t.world[4], t.world[5]], chain = k.chain;
+    for (const it of chain) {
+      it.pwi = inv(it.bone.parent.world);
+      it.tc = decompose(mul(it.pwi, it.bone.world));
+    }
+    const solve1 = (fk) => {
+      const pA = [fk.bone.world[4], fk.bone.world[5]];
+      const d = xdir(fk.pwi, wt[0] - pA[0], wt[1] - pA[1]);
+      const r = Math.atan2(d[1], d[0]);
+      this.rotateLink(fk, r); fk.angle = r;
+    };
+    const solve2 = (fk1, fk2) => {
+      const b1 = fk1.bone, b2 = fk2.bone, fc = chain[fk1.index + 1], iw = fk1.pwi;
+      const pA = xf(iw, b1.world[4], b1.world[5]);
+      const pC = xf(iw, fc.bone.world[4], fc.bone.world[5]);
+      const tip = xf(b2.world, b2.length, 0);
+      const pB = xf(iw, tip[0], tip[1]);
+      const pBT = xf(iw, wt[0], wt[1]);
+      const av = [pB[0] - pC[0], pB[1] - pC[1]], bv = [pC[0] - pA[0], pC[1] - pA[1]], cv = [pBT[0] - pA[0], pBT[1] - pA[1]];
+      const a = Math.hypot(av[0], av[1]), b = Math.hypot(bv[0], bv[1]), c = Math.hypot(cv[0], cv[1]);
+      const A = Math.acos(clamp((-a * a + b * b + c * c) / (2 * b * c), -1, 1));
+      const C = Math.acos(clamp((a * a + b * b - c * c) / (2 * a * b), -1, 1));
+      const ac = Math.atan2(cv[1], cv[0]);
+      let r1, r2;
+      if (b2.parent !== b1) {
+        const sc = chain[fk1.index + 2];
+        const pc2 = [fc.bone.world[4], fc.bone.world[5]], tp = xf(b2.world, b2.length, 0);
+        const al = xdir(sc.pwi, tp[0] - pc2[0], tp[1] - pc2[1]);
+        const corr = -Math.atan2(al[1], al[0]);
+        if (k.invertDirection) { r1 = ac - A; r2 = -C + PI + corr; } else { r1 = A + ac; r2 = C - PI + corr; }
+      } else if (k.invertDirection) { r1 = ac - A; r2 = -C + PI; } else { r1 = A + ac; r2 = C - PI; }
+      this.rotateLink(fk1, r1); this.rotateLink(fc, r2);
+      if (fc !== fk2) fk2.bone.world = mul(fk2.bone.parent.world, fk2.bone.local);
+      fk1.angle = r1; fc.angle = r2;
+    };
+    if (chain.length === 1) solve1(chain[0]);
+    else if (chain.length === 2) solve2(chain[0], chain[1]);
+    else {
+      const last = chain.length - 1;
+      for (let i = 0; i < last; i++) {
+        solve2(chain[i], chain[last]);
+        for (let j = i + 1; j < last; j++) chain[j].pwi = inv(chain[j].bone.parent.world);
+      }
+    }
+    if (k.strength !== 1) {
+      for (const fk of chain) {
+        const fa = fk.tc.rotation % TAU, ta = fk.angle % TAU;
+        let d = ta - fa; if (d > PI) d -= TAU; else if (d < -PI) d += TAU;
+        this.rotateLink(fk, fa + d * k.strength);
+      }
+    }
+  }
+
+  // ----- paths -----
+  vertsFor(p) {
+    const t = p._t;
+    if (t === "Rectangle") {
+      const ox = -p.originX * p.width, oy = -p.originY * p.height, r = p.cornerRadiusTL, l = p.linkCornerRadius;
+      return [{ x: ox, y: oy, radius: r }, { x: ox + p.width, y: oy, radius: l ? r : p.cornerRadiusTR },
+        { x: ox + p.width, y: oy + p.height, radius: l ? r : p.cornerRadiusBR }, { x: ox, y: oy + p.height, radius: l ? r : p.cornerRadiusBL }];
+    }
+    if (t === "Star" || t === "Polygon") {
+      const hw = p.width / 2, hh = p.height / 2, star = t === "Star";
+      const ihw = p.width * (p.innerRadius || 0) / 2, ihh = p.height * (p.innerRadius || 0) / 2;
+      const ox = -p.originX * p.width + hw, oy = -p.originY * p.height + hh;
+      const n = star ? p.points * 2 : p.points, inc = TAU / n, out = [];
+      let ang = -PI / 2;
+      for (let i = 0; i < n; i++) {
+        const inner = star && (i % 2 === 1);
+        out.push({ x: ox + Math.cos(ang) * (inner ? ihw : hw), y: oy + Math.sin(ang) * (inner ? ihh : hh), radius: p.cornerRadius });
+        ang += inc;
+      }
+      return out;
+    }
+    return p.vertices || [];
+  }
+  pathCommands(p) {
+    if (p._t === "Ellipse") {
+      const rx = p.width / 2, ry = p.height / 2, k = 0.552284749831;
+      const ox = -p.originX * p.width + rx, oy = -p.originY * p.height + ry;
+      return [["M", ox, oy - ry],
+        ["C", ox + rx * k, oy - ry, ox + rx, oy - ry * k, ox + rx, oy],
+        ["C", ox + rx, oy + ry * k, ox + rx * k, oy + ry, ox, oy + ry],
+        ["C", ox - rx * k, oy + ry, ox - rx, oy + ry * k, ox - rx, oy],
+        ["C", ox - rx, oy - ry * k, ox - rx * k, oy - ry, ox, oy - ry], ["Z"]];
+    }
+    const closed = p._t === "PointsPath" ? !!p.isClosed : true;
+    return buildStraightPath(this.vertsFor(p), closed);
+  }
+  shapePath(shape, M) { // commands of all visible paths of a shape, transformed by M * pathWorld
+    const out = [];
+    for (const p of shape.paths || []) {
+      if (p.pathFlags & 1) continue;
+      const m = mul(M, p.world);
+      for (const c of this.pathCommands(p)) {
+        if (c[0] === "Z") { out.push(c); continue; }
+        const n = [c[0]];
+        for (let i = 1; i < c.length; i += 2) { const q = xf(m, c[i], c[i + 1]); n.push(q[0], q[1]); }
+        out.push(n);
+      }
+    }
+    return out;
+  }
+
+  // ----- drawing -----
+  draw(ctx, view) {
+    for (let i = this.drawables.length - 1; i >= 0; i--) {
+      const d = this.drawables[i];
+      if (d.drawableFlags & 1) continue;
+      ctx.save();
+      for (let p = d; p; p = p.parent) {
+        for (const cs of p.clips || []) {
+          if (!cs.isVisible || !cs.source) continue;
+          ctx.setTransform(...view);
+          ctx.clip(toPath2D(this.shapePath(cs.source, IDENT)), cs.fillRule === 1 ? "evenodd" : "nonzero");
+        }
+      }
+      if (d._t === "Image") this.drawImage(ctx, view, d); else this.drawShape(ctx, view, d);
+      ctx.restore();
+    }
+  }
+  drawImage(ctx, view, d) {
+    const im = d.img;
+    if (!im || !im.complete || !im.naturalWidth || d.renderOpacity <= 0) return;
+    const W = im.lw || im.naturalWidth, H = im.lh || im.naturalHeight;
+    ctx.setTransform(...mul(view, d.world));
+    ctx.globalAlpha = clamp(d.renderOpacity, 0, 1);
+    ctx.globalCompositeOperation = BLEND[d.blendModeValue] || "source-over";
+    ctx.drawImage(im, -W * d.originX, -H * d.originY, W, H);
+  }
+  drawShape(ctx, view, s) {
+    if (!s.paints || !s.paths) return;
+    const local = this.shapePath(s, inv(s.world));
+    const p2d = toPath2D(local);
+    ctx.setTransform(...mul(view, s.world));
+    for (const paint of s.paints) {
+      if (!paint.isVisible || !paint.mutator) continue;
+      const style = paintStyle(ctx, paint.mutator, s.renderOpacity);
+      if (style === null) continue;
+      const bm = paint.blendModeValue === 127 ? s.blendModeValue : paint.blendModeValue;
+      ctx.globalCompositeOperation = BLEND[bm] || "source-over";
+      if (paint._t === "Fill") {
+        ctx.fillStyle = style;
+        ctx.fill(p2d, paint.fillRule === 1 ? "evenodd" : "nonzero");
+      } else {
+        if (paint.thickness <= 0) continue;
+        ctx.lineWidth = paint.thickness;
+        ctx.lineCap = ["butt", "round", "square"][paint.cap] || "butt";
+        ctx.lineJoin = ["miter", "round", "bevel"][paint.join] || "miter";
+        ctx.strokeStyle = style;
+        ctx.stroke(paint.trim ? toPath2D(trimPath(local, paint.trim)) : p2d);
+      }
+    }
+  }
+}
+
+function buildStraightPath(v, closed) {
+  const n = v.length, out = [];
+  if (n === 0) return out;
+  const ideal = (tp, tn, r) => {
+    const ang = Math.abs(Math.atan2(tp[0] * tn[1] - tp[1] * tn[0], tp[0] * tn[0] + tp[1] * tn[1]));
+    return Math.min(r, (4 / 3) * Math.tan(PI / (2 * (TAU / ang))) * r * (ang < PI / 2 ? 1 + Math.cos(ang) : 2 - Math.sin(ang)));
+  };
+  const norm = (x, y) => { const l = Math.hypot(x, y); return [l ? x / l : 0, l ? y / l : 0, l]; };
+  const corner = (i, first) => {
+    const pt = v[i], pv = v[(i - 1 + n) % n], nx = v[(i + 1) % n];
+    const tp = norm(pv.x - pt.x, pv.y - pt.y), tn = norm(nx.x - pt.x, nx.y - pt.y);
+    const rr = Math.min(tp[2] / 2, Math.min(tn[2] / 2, Math.abs(pt.radius)));
+    const id = ideal(tp, tn, rr);
+    const enter = [pt.x + tp[0] * rr, pt.y + tp[1] * rr];
+    out.push(first ? ["M", enter[0], enter[1]] : ["L", enter[0], enter[1]]);
+    out.push(["C", pt.x + tp[0] * (rr - id), pt.y + tp[1] * (rr - id), pt.x + tn[0] * (rr - id), pt.y + tn[1] * (rr - id),
+      pt.x + tn[0] * rr, pt.y + tn[1] * rr]);
+    return enter;
+  };
+  let start;
+  if (v[0].radius && closed) start = corner(0, true);
+  else { start = [v[0].x, v[0].y]; out.push(["M", start[0], start[1]]); }
+  for (let i = 1; i < n; i++) {
+    if (v[i].radius && (closed || i < n - 1)) corner(i, false);
+    else out.push(["L", v[i].x, v[i].y]);
+  }
+  if (closed) { out.push(["L", start[0], start[1]]); out.push(["Z"]); }
+  return out;
+}
+
+function toPath2D(cmds) {
+  const p = new Path2D();
+  for (const c of cmds) {
+    if (c[0] === "M") p.moveTo(c[1], c[2]);
+    else if (c[0] === "L") p.lineTo(c[1], c[2]);
+    else if (c[0] === "C") p.bezierCurveTo(c[1], c[2], c[3], c[4], c[5], c[6]);
+    else p.closePath();
+  }
+  return p;
+}
+
+function rgba(c, op) {
+  const a = ((c >>> 24) & 255) / 255 * op;
+  return `rgba(${(c >>> 16) & 255},${(c >>> 8) & 255},${c & 255},${a})`;
+}
+function paintStyle(ctx, m, opacity) {
+  if (m._t === "SolidColor") return rgba(asColor(m.colorValue), opacity);
+  const op = m.opacity * opacity;
+  if (!m.stops.length) return null;
+  const g = m._t === "RadialGradient"
+    ? ctx.createRadialGradient(m.startX, m.startY, 0, m.startX, m.startY, Math.hypot(m.endX - m.startX, m.endY - m.startY))
+    : ctx.createLinearGradient(m.startX, m.startY, m.endX, m.endY);
+  for (const s of m.stops) g.addColorStop(clamp(s.position, 0, 1), rgba(asColor(s.colorValue), op));
+  return g;
+}
+
+// ---------- trim paths ----------
+function contoursOf(cmds) {
+  const cs = []; let cur = null, last = null;
+  for (const c of cmds) {
+    if (c[0] === "M") { cur = { pts: [[c[1], c[2]]], closed: false }; cs.push(cur); last = [c[1], c[2]]; }
+    else if (c[0] === "L") { cur.pts.push([c[1], c[2]]); last = [c[1], c[2]]; }
+    else if (c[0] === "C") {
+      for (let i = 1; i <= 24; i++) {
+        const t = i / 24, u = 1 - t;
+        cur.pts.push([u * u * u * last[0] + 3 * u * u * t * c[1] + 3 * u * t * t * c[3] + t * t * t * c[5],
+          u * u * u * last[1] + 3 * u * u * t * c[2] + 3 * u * t * t * c[4] + t * t * t * c[6]]);
+      }
+      last = [c[5], c[6]];
+    } else if (cur) { cur.closed = true; }
+  }
+  for (const c of cs) {
+    if (c.closed) { const f = c.pts[0], l = c.pts[c.pts.length - 1]; if (f[0] !== l[0] || f[1] !== l[1]) c.pts.push(f.slice()); }
+    c.lens = [0];
+    for (let i = 1; i < c.pts.length; i++) c.lens.push(c.lens[i - 1] + Math.hypot(c.pts[i][0] - c.pts[i - 1][0], c.pts[i][1] - c.pts[i - 1][1]));
+    c.length = c.lens[c.lens.length - 1];
+  }
+  return cs.filter(c => c.length > 0);
+}
+function pointAt(c, d) {
+  let i = 1; while (i < c.lens.length - 1 && c.lens[i] < d) i++;
+  const a = c.lens[i - 1], b = c.lens[i], t = b > a ? (d - a) / (b - a) : 0, p = c.pts[i - 1], q = c.pts[i];
+  return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, i];
+}
+function segment(c, s, e, out, moveTo) {
+  s = clamp(s, 0, c.length); e = clamp(e, 0, c.length);
+  if (e - s <= 1e-6) return;
+  const a = pointAt(c, s), b = pointAt(c, e);
+  out.push([moveTo || !out.length ? "M" : "L", a[0], a[1]]);
+  for (let i = a[2]; i < b[2]; i++) out.push(["L", c.pts[i][0], c.pts[i][1]]);
+  out.push(["L", b[0], b[1]]);
+}
+function trimPath(cmds, tp) {
+  const cs = contoursOf(cmds), out = [];
+  const off = ((tp.offset % 1) + 1) % 1;
+  if (tp.modeValue === 2) {
+    for (const c of cs) {
+      const L = c.length;
+      let s = L * (tp.start + off), e = L * (tp.end + off);
+      if (e < s) [s, e] = [e, s];
+      if (s >= L) { s -= L; e -= L; }
+      segment(c, s, e, out, true);
+      while (e > L) { s = 0; e -= L; segment(c, s, e, out, !c.closed); }
+    }
+  } else {
+    const total = cs.reduce((a, c) => a + c.length, 0);
+    let s = total * (tp.start + off), e = total * (tp.end + off);
+    if (e < s) [s, e] = [e, s];
+    if (total > 0 && s > total) { const w = s % total; e -= s - w; s = w; }
+    e = Math.min(e, Math.max(s, 0) + total);
+    let i = 0;
+    while (e > 0 && cs.length) {
+      const c = cs[i % cs.length], L = c.length;
+      if (s < L) { segment(c, s, e, out, true); e -= L; s = 0; } else { s -= L; e -= L; }
+      i++;
+    }
+  }
+  return out;
+}
+
+// ---------- animation ----------
+function applyAnimation(inst, anim, time, mix) {
+  for (const ko of anim.keyed) {
+    const o = inst.objs[ko.objectId]; if (!o) continue;
+    for (const kp of ko.props) {
+      const v = sampleFrames(inst, kp.frames, time);
+      if (v === undefined) continue;
+      o[kp.name] = mix === 1 ? v : o[kp.name] * (1 - mix) + v * mix;
+    }
+  }
+}
+function sampleFrames(inst, f, t) {
+  const n = f.length; if (!n) return undefined;
+  let idx = 0, lo = 0, hi = n - 1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1, s = f[mid].seconds; if (s < t) lo = mid + 1; else if (s > t) hi = mid - 1; else { lo = mid; break; } }
+  idx = lo;
+  if (idx === 0) return f[0].value;
+  if (idx >= n) return f[n - 1].value;
+  const from = f[idx - 1], to = f[idx];
+  if (t === to.seconds) return to.value;
+  if (from.interpolationType === 0) return from.value;
+  let r = (t - from.seconds) / (to.seconds - from.seconds);
+  if (from.interpolationType === 2) {
+    const ip = inst.objs[from.interpolatorId];
+    if (ip && ip.ease) r = ip.ease(r);
+  }
+  return from.value + (to.value - from.value) * r;
+}
+
+class AnimationInstance {
+  constructor(anim) {
+    this.anim = anim; this.time = this.startSeconds; this.direction = 1;
+    this.totalTime = 0; this.lastTotalTime = 0; this.spilledTime = 0;
+  }
+  get startSeconds() { const a = this.anim; return (a.enableWorkArea ? a.workStart : 0) / a.fps; }
+  get endSeconds() { const a = this.anim; return (a.enableWorkArea ? a.workEnd : a.duration) / a.fps; }
+  get durationSeconds() { return Math.abs(this.endSeconds - this.startSeconds); }
+  keepGoing() {
+    return this.anim.loopValue !== 0 || (this.direction === 1 && this.time < this.endSeconds) ||
+      (this.direction === -1 && this.time > this.startSeconds);
+  }
+  advance(elapsed) {
+    const a = this.anim, delta = elapsed * a.speed * this.direction;
+    this.spilledTime = 0;
+    if (delta === 0) return false;
+    this.lastTotalTime = this.totalTime; this.totalTime += Math.abs(delta);
+    const kill = !this.keepGoing();
+    this.time += delta;
+    const fps = a.fps; let frames = this.time * fps;
+    const start = a.enableWorkArea ? a.workStart : 0, end = a.enableWorkArea ? a.workEnd : a.duration, range = end - start;
+    const dir = delta < 0 ? -1 : 1;
+    if (a.loopValue === 0) {
+      if (dir === 1 && frames > end) { this.spilledTime = (frames - end) / (delta * fps) * elapsed; this.time = end / fps; }
+      else if (dir === -1 && frames < start) { this.spilledTime = (start - frames) / Math.abs(delta * fps) * elapsed; this.time = start / fps; }
+    } else if (a.loopValue === 1) {
+      if (dir === 1 && frames >= end) { const rem = (frames - start) % range; this.spilledTime = rem / (delta * fps) * elapsed; this.time = (start + rem) / fps; }
+      else if (dir === -1 && frames <= start) { const rem = Math.abs((start - frames) % range); this.spilledTime = Math.abs(rem / (delta * fps)) * elapsed; this.time = (end - rem) / fps; }
+    } else {
+      for (let d = dir; ;) {
+        if (d === 1 && frames >= end) { this.spilledTime = (frames - end) / fps; frames = end + (end - frames); }
+        else if (d === -1 && frames < start) { this.spilledTime = (start - frames) / fps; frames = start + (start - frames); }
+        else break;
+        this.time = frames / fps; this.direction *= -1; d *= -1;
+      }
+    }
+    if (kill) this.spilledTime = 0;
+    return this.keepGoing();
+  }
+}
+
+// ---------- state machine ----------
+class StateInstance {
+  constructor(state) { this.state = state; this.anim = state.kind === "AnimationState" && state.animation ? new AnimationInstance(state.animation) : null; }
+  advance(s) { if (this.anim) this.anim.advance(s * (this.state.speed ?? 1)); }
+  apply(inst, mix) { if (this.anim) applyAnimation(inst, this.anim.anim, this.anim.time, mix); }
+  keepGoing() { return this.anim ? this.anim.keepGoing() : false; }
+}
+
+class LayerInstance {
+  constructor(smi, layer) {
+    this.smi = smi; this.layer = layer;
+    this.current = null; this.from = null; this.transition = null; this.mix = 1; this.mixFrom = 1;
+    this.completed = false; this.holdFrom = false; this.hold = null; this.holdTime = 0; this.reset = null;
+    const any = layer.states.find(s => s.kind === "AnyState");
+    this.any = any && any.transitions.length ? new StateInstance(any) : null;
+    this.changeState(layer.states.find(s => s.kind === "EntryState"));
+  }
+  changeState(to) { if (this.current && this.current.state === to) return; this.current = to ? new StateInstance(to) : null; }
+  mixTime() {
+    const t = this.transition; if (!t.duration) return 0;
+    if (t.durationIsPct) { const a = this.from && this.from.anim; return t.duration / 100 * (a ? a.durationSeconds : 0); }
+    return t.duration / 1000;
+  }
+  updateMix(s) {
+    if (this.transition && this.from && this.transition.duration !== 0) {
+      const mt = this.mixTime();
+      this.mix = mt === 0 ? 1 : clamp(this.mix + s / mt, 0, 1);
+      if (this.mix === 1 && !this.completed) { this.completed = true; this.reset = null; }
+    } else this.mix = 1;
+  }
+  transitioning() { return this.transition && this.from && this.transition.duration !== 0 && this.mix < 1; }
+  allowed(t, fromInst) {
+    if (t.disabled) return 0;
+    for (const c of t.conditions) if (!this.smi.evaluate(c)) return 0;
+    if (t.enableExitTime && fromInst.anim) {
+      const ai = fromInst.anim, dur = ai.durationSeconds;
+      let exit = t.exitIsPct ? t.exitTime / 100 * dur : t.exitTime / 1000;
+      if (exit <= dur && ai.anim.loopValue !== 0) exit += Math.floor(ai.lastTotalTime / dur) * dur;
+      if (ai.totalTime < exit) return 2;
+    }
+    return 1;
+  }
+  tryChange(fromInst) {
+    if (!fromInst) return false;
+    let chosen = null;
+    for (const t of fromInst.state.transitions) {
+      if (this.current && this.current.state === t.to) continue;
+      const a = this.allowed(t, fromInst);
+      if (a === 1) { chosen = t; break; }
+      if (a === 2) this.waiting = true;
+    }
+    if (!chosen) return false;
+    const out = this.current;
+    this.changeState(chosen.to);
+    this.transition = chosen;
+    this.completed = chosen.duration === 0;
+    this.from = out;
+    this.reset = this.completed ? null : this.buildReset(out, this.current);
+    const useExit = chosen.enableExitTime && out && out.anim;
+    if (useExit) {
+      if (chosen.pauseOnExit) out.anim.time = out.anim.startSeconds + (chosen.exitIsPct ? chosen.exitTime / 100 * out.anim.durationSeconds : chosen.exitTime / 1000);
+      this.hold = out.anim.anim; this.holdTime = out.anim.time;
+    }
+    this.mixFrom = !this.completed && this.mix < 1 ? 0 : this.mix;
+    if (this.mix !== 0) this.holdFrom = chosen.pauseOnExit;
+    if (this.current) this.current.advance(out && out.anim ? out.anim.spilledTime : 0);
+    this.mix = 0; this.updateMix(0);
+    this.waiting = false;
+    return true;
+  }
+  buildReset(a, b) {
+    const list = [], seen = new Set(), inst = this.smi.inst;
+    for (const s of [a, b]) {
+      if (!s || !s.anim) continue;
+      for (const ko of s.anim.anim.keyed) for (const kp of ko.props) {
+        const key = ko.objectId + ":" + kp.name; if (seen.has(key)) continue; seen.add(key);
+        const o = inst.objs[ko.objectId]; if (o) list.push([o, kp.name, inst.setup[ko.objectId][kp.name]]);
+      }
+    }
+    return list;
+  }
+  updateState() {
+    if (this.transitioning() && !this.transition.earlyExit) return false;
+    this.waiting = false;
+    if (this.tryChange(this.any)) return true;
+    return this.tryChange(this.current);
+  }
+  apply() {
+    const inst = this.smi.inst;
+    if (this.reset) for (const [o, k, v] of this.reset) o[k] = v;
+    if (this.hold) { applyAnimation(inst, this.hold, this.holdTime, this.mixFrom); this.hold = null; }
+    if (this.from && this.mix < 1) this.from.apply(inst, this.mixFrom);
+    if (this.current) this.current.apply(inst, this.mix);
+  }
+  advance(s) {
+    this.current.advance(s);
+    this.updateMix(s);
+    if (this.from && this.mix < 1 && !this.holdFrom) this.from.advance(s);
+    for (let i = 0; i < 100 && this.updateState(); i++);
+    this.apply();
+  }
+}
+
+class StateMachineInstance {
+  constructor(inst, sm) {
+    this.inst = inst; this.sm = sm;
+    this.inputs = sm.inputs.map(i => ({ name: i.name, type: i.type, value: i.value, fired: false }));
+    this.layers = sm.layers.map(l => new LayerInstance(this, l));
+  }
+  evaluate(c) {
+    const i = this.inputs[c.inputId]; if (!i) return true;
+    if (c.kind === "TransitionTriggerCondition") return i.fired;
+    if (c.kind === "TransitionBoolCondition") return (i.value && c.opValue === 0) || (!i.value && c.opValue === 1);
+    const v = i.value, x = c.value || 0;
+    return [v === x, v !== x, v <= x, v >= x, v < x, v > x][c.opValue];
+  }
+  advance(s) {
+    for (const l of this.layers) l.advance(s);
+    for (const i of this.inputs) if (i.type === "trigger") i.fired = false;
+  }
+}
+
+// ---------- player ----------
+class Player {
+  constructor(canvas, artboard, opts = {}) {
+    this.canvas = canvas; this.ctx = canvas.getContext("2d");
+    this.inst = new ArtboardInstance(artboard);
+    const sm = artboard.stateMachines[0];
+    this.smi = sm && !opts.animation ? new StateMachineInstance(this.inst, sm) : null;
+    const anim = opts.animation ? artboard.animations.find(a => a.name === opts.animation) : artboard.animations[0];
+    this.animInst = !this.smi && anim ? new AnimationInstance(anim) : null;
+    this.inst.update();
+  }
+  restartAnimation() { if (this.animInst) this.animInst = new AnimationInstance(this.animInst.anim); }
+  advance(s) {
+    if (this.smi) this.smi.advance(s);
+    else if (this.animInst) { this.animInst.advance(s); applyAnimation(this.inst, this.animInst.anim, this.animInst.time, 1); }
+    this.inst.update();
+  }
+  render() {
+    const c = this.canvas, dpr = window.devicePixelRatio || 1;
+    const w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const ctx = this.ctx, ab = this.inst.root;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
+    const sc = Math.min(w / ab.width, h / ab.height);
+    const tx = (w - ab.width * sc) / 2, ty = (h - ab.height * sc) / 2;
+    let view = [sc, 0, 0, sc, tx, ty];
+    ctx.save();
+    if (ab.clip !== 0) { ctx.beginPath(); ctx.rect(tx, ty, ab.width * sc, ab.height * sc); ctx.clip(); }
+    view = mul(view, [1, 0, 0, 1, ab.width * ab.originX, ab.height * ab.originY]);
+    if (ab.paints) { // artboard background fills
+      ctx.setTransform(...view);
+      const r = new Path2D(); r.rect(-ab.width * ab.originX, -ab.height * ab.originY, ab.width, ab.height);
+      for (const p of ab.paints) if (p.isVisible && p.mutator && p._t === "Fill") { ctx.fillStyle = paintStyle(ctx, p.mutator, 1); ctx.fill(r); }
+    }
+    this.inst.draw(ctx, view);
+    ctx.restore();
+  }
+}
+
+// ---------- the avatar ----------
+const FILE = buildFile(SCENE.objects);
+const Q = new URLSearchParams(location.search);
+const canvas = document.getElementById("pipit");
+const player = new Player(canvas, FILE[0]);
+const smi = player.smi, inst = player.inst;
+const input = (name) => smi.inputs.find((i) => i.name === name);
+const DANCE = input("dance"), LOOK_UP = input("look up");
+const FACE = 11, EYES_CLOSED = 12, EYES_OPEN = 16, SHADOW = 47;
+
+if (Q.has("bg")) document.documentElement.style.setProperty("--bg", Q.get("bg"));
+if (Q.get("ui") === "0") document.body.classList.add("no-ui");
+if (Q.get("shadow") === "0") inst.objs[SHADOW].opacity = inst.setup[SHADOW].opacity = 0;
+let follow = Q.get("look") !== "0";
+let aim = { x: 0, y: 0 }, gaze = { x: 0, y: 0 }, forced = null, blinkLeft = 0;
+
+const say = (msg) => { if (parent !== window) parent.postMessage(msg, "*"); };
+let lastState = "";
+const stateNow = () => {
+  const s = smi.layers[0].current && smi.layers[0].current.state;
+  const n = s && s.animation ? s.animation.name : "idle";
+  return n === "slowDance" ? "dance" : n;
+};
+
+const btnDance = document.getElementById("b-dance");
+const Pipit = window.Pipit = {
+  dance(on = true) { DANCE.value = !!on; btnDance.setAttribute("aria-pressed", String(!!on)); },
+  lookUp() { LOOK_UP.fired = true; },
+  blink() { blinkLeft = 0.16; },
+  /** x, y in -1..1 (left/up negative); null follows the pointer again */
+  look(x, y) { forced = x === null || x === undefined ? null : { x: clamp(+x || 0, -1, 1), y: clamp(+y || 0, -1, 1) }; },
+  get state() { return stateNow(); },
+};
+if (Q.get("dance") === "1") Pipit.dance(true);
+
+btnDance.addEventListener("click", () => Pipit.dance(!DANCE.value));
+document.getElementById("b-up").addEventListener("click", () => Pipit.lookUp());
+document.getElementById("b-blink").addEventListener("click", () => Pipit.blink());
+canvas.addEventListener("click", () => Pipit.lookUp());
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "d") Pipit.dance(!DANCE.value);
+  else if (k === "u") Pipit.lookUp();
+  else if (k === "b") Pipit.blink();
+});
+addEventListener("pointermove", (e) => {
+  const r = canvas.getBoundingClientRect();
+  aim = { x: clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -1, 1),
+          y: clamp((e.clientY - (r.top + r.height * 0.42)) / (r.height / 2), -1, 1) };
+});
+document.documentElement.addEventListener("pointerleave", () => { aim = { x: 0, y: 0 }; });
+addEventListener("blur", () => { aim = { x: 0, y: 0 }; });
+addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || typeof d !== "object" || typeof d.pipit !== "string") return;
+  if (d.pipit === "dance") Pipit.dance(d.value !== false);
+  else if (d.pipit === "lookUp") Pipit.lookUp();
+  else if (d.pipit === "blink") Pipit.blink();
+  else if (d.pipit === "look") Pipit.look(d.x === null ? null : d.x, d.y);
+});
+
+// The face control is what the eyes and beak follow: rest it, let the animation
+// move it, then add the gaze on top.
+const face = inst.objs[FACE], rest = inst.setup[FACE];
+let last = null;
+function frame(now) {
+  const dt = last === null ? 0 : Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const want = forced || (follow ? aim : { x: 0, y: 0 });
+  const ease = 1 - Math.pow(0.0015, dt);
+  gaze.x += (want.x - gaze.x) * ease; gaze.y += (want.y - gaze.y) * ease;
+  face.x = rest.x; face.y = rest.y;
+  smi.advance(dt);
+  face.x += gaze.x * 46; face.y += gaze.y * 26;
+  if (blinkLeft > 0) { blinkLeft -= dt; inst.objs[EYES_OPEN].opacity = 0; inst.objs[EYES_CLOSED].opacity = 1; }
+  inst.update();
+  player.render();
+  const st = stateNow();
+  if (st !== lastState) { lastState = st; say({ pipit: "state", value: st }); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+say({ pipit: "ready" });
+</script>
+</body>
+</html>

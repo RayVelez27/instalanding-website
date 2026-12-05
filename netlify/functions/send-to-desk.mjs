@@ -13,8 +13,8 @@
  * (the same values as .env.local). Without them it answers 503 and the sheet
  * tells the visitor to copy the link instead.
  */
-const ROUTES = { page: "prompt", product: "products", video: "videos", motion: "motion", system: "systems", icons: "icons" };
-const NOUN = { page: "landing page", product: "product", video: "video", motion: "motion study", system: "design system", icons: "icon set" };
+const ROUTES = { page: "prompt", product: "products", game: "games", video: "videos", motion: "motion", system: "systems", icons: "icons" };
+const NOUN = { page: "landing page", product: "product", game: "game", video: "video", motion: "motion study", system: "design system", icons: "icon set" };
 const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,24}$/i;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,90}$/;
 

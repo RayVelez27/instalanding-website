@@ -56,6 +56,7 @@ const HEROES = {
   pasteup: ["hero@1200", "collage@760", "type@1100", "prints@1100"],
   nimbus: ["hero@1200", "orbit@1100", "process@1100", "pricing@1100"],
   ostler: ["hero@1200", "covers@1100", "pricing@1100", "contact@1100"],
+  hyperlink: ["ad", "desktop@1100", "music", "chat"],
 };
 // Extra settle time before a poster is captured, for systems whose components animate in.
 // Mistfold's hero stats count up over about two seconds; Mnemo's hero lines rise in over about 2.5s.

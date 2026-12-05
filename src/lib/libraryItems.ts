@@ -5,6 +5,8 @@ import { ecomm, type EcommEntry } from "@/data/ecomm";
 import { videos, type VideoEntry } from "@/data/videos";
 import { products, type ProductEntry } from "@/data/products";
 import { iconSets, type IconSetEntry } from "@/data/icons";
+import { avatars, type AvatarEntry } from "@/data/avatars";
+import { games, type GameEntry } from "@/data/games";
 
 /**
  * The library as one list of cards: every page, motion study, design
@@ -13,7 +15,7 @@ import { iconSets, type IconSetEntry } from "@/data/icons";
  * grids and the top-bar search both read it. The data is static, so it is laid
  * out once per load, newest first.
  */
-export type Kind = "page" | "motion" | "system" | "ecomm" | "video" | "product" | "icons";
+export type Kind = "page" | "motion" | "system" | "ecomm" | "video" | "product" | "game" | "icons" | "avatar";
 export interface Item {
   kind: Kind;
   key: string;
@@ -128,6 +130,19 @@ const productItem = (p: ProductEntry): Item => ({
   looks: p.tags,
 });
 
+const gameItem = (g: GameEntry): Item => ({
+  kind: "game",
+  key: `g:${g.slug}`,
+  title: g.title,
+  sub: `${g.kind.toLowerCase()} · ${g.tags.filter((t) => !g.kind.toLowerCase().includes(t)).slice(0, 2).join(" · ")}`,
+  image: g.thumbnail,
+  to: `/games/${g.slug}`,
+  words: [g.title, g.description, g.kind, g.tech, "game games play arcade", ...g.tags].join(" ").toLowerCase(),
+  code: g.demo,
+  theme: g.tags.includes("dark") ? "dark" : "light",
+  looks: g.tags,
+});
+
 const iconItem = (s: IconSetEntry): Item => ({
   kind: "icons",
   key: `i:${s.slug}`,
@@ -141,6 +156,19 @@ const iconItem = (s: IconSetEntry): Item => ({
   looks: s.tags,
 });
 
+const avatarItem = (a: AvatarEntry): Item => ({
+  kind: "avatar",
+  key: `a:${a.slug}`,
+  title: a.title,
+  sub: `${a.kind.toLowerCase()} · ${a.states.length} states`,
+  image: a.thumbnail,
+  to: `/avatars/${a.slug}`,
+  words: [a.title, a.description, a.kind, a.tech, "avatar avatars character mascot", ...a.tags, ...a.states.map((s) => s.state)].join(" ").toLowerCase(),
+  code: a.demo,
+  theme: a.tags.includes("dark") ? "dark" : "light",
+  looks: a.tags,
+});
+
 export const LABEL: Record<Kind, string> = {
   page: "PAGE",
   motion: "MOTION",
@@ -148,7 +176,9 @@ export const LABEL: Record<Kind, string> = {
   ecomm: "E-COMM",
   video: "VIDEO",
   product: "PRODUCT",
+  game: "GAME",
   icons: "ICONS",
+  avatar: "AVATAR",
 };
 
 /* The data is static, so it is laid out once per load. Newest first. */
@@ -162,7 +192,9 @@ export const ECOMM_ITEMS = newest(ecomm).map(ecommItem);
 export const VIDEO_ITEMS = newest(videos).map(videoItem);
 export const PRODUCT_ITEMS = newest(products).map(productItem);
 export const ICON_ITEMS = newest(iconSets).map(iconItem);
-export const EVERYTHING = [...PAGE_ITEMS, ...MOTION_ITEMS, ...SYSTEM_ITEMS, ...VIDEO_ITEMS, ...ICON_ITEMS, ...PRODUCT_ITEMS, ...ECOMM_ITEMS];
+export const GAME_ITEMS = newest(games).map(gameItem);
+export const AVATAR_ITEMS = newest(avatars).map(avatarItem);
+export const EVERYTHING = [...PAGE_ITEMS, ...MOTION_ITEMS, ...SYSTEM_ITEMS, ...VIDEO_ITEMS, ...GAME_ITEMS, ...ICON_ITEMS, ...AVATAR_ITEMS, ...PRODUCT_ITEMS, ...ECOMM_ITEMS];
 
 /**
  * A random order with variety: dark and light alternate, and no item shares

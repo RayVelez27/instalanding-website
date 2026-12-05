@@ -6,6 +6,7 @@ import { systems } from "@/data/systems";
 import { products } from "@/data/products";
 import { videos } from "@/data/videos";
 import { iconSets } from "@/data/icons";
+import { avatars } from "@/data/avatars";
 import type { SheetKind } from "@/components/ItemSheet";
 
 const items: [SheetKind, string, string][] = [
@@ -15,11 +16,12 @@ const items: [SheetKind, string, string][] = [
   ...products.map((p) => ["product", p.slug, p.title] as [SheetKind, string, string]),
   ...videos.map((v) => ["video", v.slug, v.title] as [SheetKind, string, string]),
   ...iconSets.map((s) => ["icons", s.slug, s.title] as [SheetKind, string, string]),
+  ...avatars.map((a) => ["avatar", a.slug, a.title] as [SheetKind, string, string]),
 ];
 
 describe("open with your agent", () => {
   it("covers every kind of item", () => {
-    expect(new Set(items.map(([k]) => k)).size).toBe(6);
+    expect(new Set(items.map(([k]) => k)).size).toBe(7);
   });
 
   it.each(items)("%s %s: every link carries the prompt intact and stays short", (kind, slug, title) => {

@@ -23,8 +23,10 @@ export function itemSource(kind: SheetKind, slug: string): string {
     case "motion": return `${SITE}/m/${slug}.txt`;
     case "system": return `${SITE}/s/${slug}.txt`;
     case "product": return `${SITE}/product-demos/${slug}.html`;
+    case "game": return `${SITE}/game-demos/${slug}.html`;
     case "video": return `${SITE}/video-demos/${slug}.html`;
     case "icons": return `${SITE}/icon-sets/${slug}/index.html`;
+    case "avatar": return `${SITE}/avatar-demos/${slug}.html`;
   }
 }
 
@@ -40,10 +42,14 @@ export function agentPrompt(kind: SheetKind, slug: string, title: string): strin
       return `Restyle my project with this design system from InstaLanding.ai, "${title}". Read ${src}: it has the tokens, the components and how to apply them.`;
     case "product":
       return `Here is a working product concept from InstaLanding.ai, "${title}", in one HTML file: ${src}. Read it, then adapt it for me: keep the design and every control working, and swap in my product.`;
+    case "game":
+      return `Here is a browser game from InstaLanding.ai, "${title}", in one HTML file: ${src}. Read it, then remake it for me: keep the gameplay and every control working, and swap in my theme and art.`;
     case "video":
       return `Here is a live-rendered video from InstaLanding.ai, "${title}", in one HTML file: ${src}. Read it, then remake it for my brand: keep the motion and the style, change the content.`;
     case "icons":
       return `Here is an animated icon set from InstaLanding.ai, "${title}", in one HTML file: ${src}. Read it, then give me these icons in my project's stack and colours.`;
+    case "avatar":
+      return `Here is an animated character from InstaLanding.ai, "${title}", in one HTML file: ${src}. Read it, then add it to my project: keep its states and API, and fit it to my layout.`;
   }
 }
 

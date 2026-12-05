@@ -7,7 +7,7 @@ import { openPhoneMenu } from "@/lib/phoneNav";
 /**
  * The phone's way around (the mobile plan, item 6): Home · Pages · Systems ·
  * Motion · More, pinned to the bottom. More opens the full menu (Videos,
- * Icons, Products, About, Contact, Agent Mode). It tucks away while you scroll
+ * Games, Icons, Products, About, Contact, Agent Mode). It tucks away while you scroll
  * down and comes back on the way up; CSS hides it under an item sheet and
  * above phone width.
  */

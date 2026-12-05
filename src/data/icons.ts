@@ -28,6 +28,8 @@ export interface IconSetEntry {
   tags: string[];
   /** How the icons respond */
   interaction: string;
+  /** The note over the live set, when it isn't "LIVE · HOVER THE ICONS" (icons that loop by themselves) */
+  hint?: string;
   /** How to use one icon file, after "Each icon is its own file" */
   single: string;
   /** Third-party assets and their licences */
@@ -43,6 +45,84 @@ const set = (slug: string, ids: [string, string][]) =>
   ids.map(([id, name]) => ({ id, name, file: `/icon-sets/${slug}/${id}.html` }));
 
 export const iconSets: IconSetEntry[] = [
+  {
+    slug: "saas-icons",
+    title: "SaaS Icons",
+    description:
+      "Six flat badge icons for SaaS dashboards and settings screens (cloud sync, analytics, settings, security, notifications and messages), each a round dial in blue, slate, gray and mustard with a soft offset shadow, its glyph looping on its own and its face spinning a full turn when clicked",
+    added: "Dec 5, 2026",
+    kind: "Flat badges",
+    tech: "Inline SVG built by a small script · requestAnimationFrame · no libraries, no images",
+    tags: ["saas", "dashboard", "badge", "flat", "svg", "animated", "loop", "light"],
+    interaction:
+      "Every glyph loops on its own, one eased cycle every two seconds: the sync arrows turn round the cloud, the bars of the chart rise and fall, the gear ticks round, a glow pulses behind the lock, the bell rings and the dots in the message bubble bounce. Click an icon and its dial (the rings, ticks and markers around the glyph) spins one full turn.",
+    hint: "LIVE · EACH ICON LOOPS · CLICK ONE TO SPIN IT",
+    single:
+      "with a transparent background, framed on the badge and its shadow: size the page or its frame to place it. A press anywhere on it spins the dial.",
+    credits: ["Drawn as SVG paths and shapes by a small script in the file; no icon font or image."],
+    demo: "/icon-sets/saas-icons/index.html",
+    thumbnail: "/icon-sets/saas-icons.jpg",
+    icons: set("saas-icons", [
+      ["cloud-sync", "Cloud sync"],
+      ["analytics", "Analytics"],
+      ["settings", "Settings"],
+      ["security", "Security"],
+      ["notifications", "Notifications"],
+      ["messages", "Messages"],
+    ]),
+  },
+  {
+    slug: "ecommerce-illustrations",
+    title: "Animated E-commerce Illustrations",
+    description:
+      "Eight flat, hand-drawn shopping and money scenes on soft pastel blobs (a shopping basket, a piggy bank, a wallet, credit cards, a bank, a paper shopping bag, a barcode scanner and a shopping cart), each looping its own little story for checkout pages, empty states and fintech onboarding",
+    added: "Dec 2, 2026",
+    kind: "Flat illustrations",
+    tech: "Decoded Rive · Canvas 2D · bones and trim paths · no libraries",
+    tags: ["illustration", "e-commerce", "shopping", "fintech", "flat", "pastel", "animated", "loop", "light"],
+    interaction:
+      "No pointer needed: every scene loops on its own. A hand swings the basket, a coin drops into the piggy bank, notes slide in and out of the wallet, a hand shuffles its credit cards, dollar signs rise over the bank as its doors swing, the goods jostle in the bag, the scanner reads a box's barcode and the cart rolls along with speed lines.",
+    hint: "LIVE · EVERY SCENE LOOPS ON ITS OWN",
+    single: "with a transparent canvas: size the canvas to place it. The pastel blob behind each scene is part of the illustration.",
+    credits: ["Decoded from a Rive file and redrawn by a small Canvas 2D engine inlined in each file; no Rive runtime."],
+    demo: "/icon-sets/ecommerce-illustrations/index.html",
+    thumbnail: "/icon-sets/ecommerce-illustrations.jpg",
+    icons: set("ecommerce-illustrations", [
+      ["basket", "Shopping basket"],
+      ["piggy-bank", "Piggy bank"],
+      ["wallet", "Wallet"],
+      ["cards", "Credit cards"],
+      ["bank", "Bank"],
+      ["bag", "Shopping bag"],
+      ["scanner", "Barcode scanner"],
+      ["cart", "Shopping cart"],
+    ]),
+  },
+  {
+    slug: "faux-3d-game-icons",
+    title: "Faux 3D Game Icons",
+    description:
+      "Six chunky game-reward icons drawn flat but moving as if in 3D (a gold skull coin, a jewelled crown, a faceted diamond, a red heart, a bone-white skull and a gold star), each turning, rocking or spinning in its own loop and bobbing above a soft coloured glow on a dark field",
+    added: "Dec 2, 2026",
+    kind: "Faux 3D",
+    tech: "Decoded Rive · Canvas 2D · no libraries",
+    tags: ["faux 3d", "game", "rewards", "gradient", "animated", "loop", "dark", "app icons"],
+    interaction:
+      "No pointer needed: every icon loops on its own. The coin spins on its edge to flash its skull face, the crown rocks from side to side, the diamond tilts while its sparkles twinkle, the heart turns in 3D, the skull looks left and right, and the star spins, all bobbing over glows that pulse in the icon's colour.",
+    hint: "LIVE · EVERY ICON LOOPS ON ITS OWN",
+    single: "with a transparent canvas: size the canvas to place it, and keep a dark page behind it, which the glow is tuned for.",
+    credits: ["Decoded from a Rive file and redrawn by a small Canvas 2D engine inlined in each file; no Rive runtime."],
+    demo: "/icon-sets/faux-3d-game-icons/index.html",
+    thumbnail: "/icon-sets/faux-3d-game-icons.jpg",
+    icons: set("faux-3d-game-icons", [
+      ["coin", "Skull coin"],
+      ["crown", "Crown"],
+      ["diamond", "Diamond"],
+      ["heart", "Heart"],
+      ["skull", "Skull"],
+      ["star", "Star"],
+    ]),
+  },
   {
     slug: "textured-mask-icons",
     title: "Textured Mask Icons",

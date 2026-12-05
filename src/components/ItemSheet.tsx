@@ -22,7 +22,7 @@ import OpenWith from "@/components/OpenWith";
  * Opens, actions, depth and dismissals are sent as item_sheet_* events.
  */
 
-export type SheetKind = "page" | "product" | "video" | "motion" | "system" | "icons";
+export type SheetKind = "page" | "product" | "game" | "video" | "motion" | "system" | "icons" | "avatar";
 
 export interface SheetAction {
   id: string;

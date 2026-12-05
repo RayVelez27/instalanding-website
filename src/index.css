@@ -6043,7 +6043,21 @@ html.agent-dark .home-card--ecomm .home-card-kind i { background: #e8e6e3; }
    The dialog runs the product live in a frame that fills the stage; the side
    panel lists its controls. */
 .route-banner--products { --au1: 217, 119, 87; --au2: 212, 162, 127; --au3: 120, 140, 110; }
+.route-banner--games { --au1: 249, 229, 105; --au2: 60, 240, 115; --au3: 173, 243, 251; }
 .route-banner--icons { --au1: 150, 90, 240; --au2: 60, 200, 230; --au3: 240, 90, 170; }
+.route-banner--avatars { --au1: 255, 140, 66; --au2: 255, 111, 134; --au3: 120, 70, 170; }
+
+/* AVATARS: the spec beside the live character (src/pages/Avatars.tsx) */
+.avatar-stage, .avatar-stage iframe { background: #f6efe6; }
+.product-controls.avatar-rows > div { grid-template-columns: 132px 1fr; }
+.product-controls.avatar-rows dt { overflow-wrap: anywhere; }
+.avatar-embed { margin: 0 0 16px; }
+.avatar-embed pre { margin: 0 0 8px; padding: 10px 12px; background: #111; color: #f3efe8; font: 11px/1.55 'IBM Plex Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.avatar-palette { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.avatar-palette li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; font-size: 12px; }
+.avatar-palette i { width: 22px; height: 22px; border: 1px solid rgba(0, 0, 0, 0.15); }
+.avatar-palette code { font: 10px 'IBM Plex Mono', monospace; color: #666; }
+html.agent-dark .avatar-palette code { color: #bcbbb9; }
 .home-card--product .home-card-kind i { background: #d97757; }
 .product-stage { position: relative; min-height: 0; overflow: hidden; background: #e9e6df; border: 1px solid #000; }
 .product-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #e9e6df; }
@@ -7171,3 +7185,61 @@ html.agent-dark .ag-code { background: #111214; box-shadow: 0 0 0 1px #2e2f34; }
   .ag-loop li, .ag-btn { transition: none; }
 }
 html.agent-dark .ag-fm-region.is-lit code, html.agent-dark .ag-fm-chips span.is-lit { color: #141518; }
+
+/* ===================================================================
+   Phone and tablet menu (Sidebar.tsx): the library as colour tiles in
+   their section banners' colours, the other pages as chips, a short
+   footer. Two columns on phones and four on tablets come from the grid
+   itself (auto-fill), not a breakpoint; it fits one phone screen.
+   =================================================================== */
+.mobile-overlay { padding: 0 clamp(16px, 3.5vw, 28px) max(14px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+.mmenu-top { display: flex; align-items: center; justify-content: space-between; min-height: 60px; flex: none; }
+.mmenu-top .mobile-overlay-close { position: static; margin-right: -8px; }
+.mmenu-search { display: flex; align-items: center; gap: 10px; width: 100%; height: 46px; padding: 0 14px; flex: none;
+  border: 1px solid transparent; border-radius: 12px; background: #f1efea; color: #6f6f74; cursor: pointer;
+  font: 500 14px 'IBM Plex Mono', monospace; text-align: left; }
+.mmenu-search:hover { color: #000; }
+.mmenu-label { display: flex; justify-content: space-between; margin: 16px 2px 8px; flex: none;
+  font: 600 10px/1 'IBM Plex Mono', monospace; letter-spacing: 0.14em; color: #8a8b90; }
+.mmenu-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+/* An odd number of sections: the first (PAGES, the biggest) spans two columns, so the rows stay full */
+.mmenu-tiles.is-odd > li:first-child { grid-column: span 2; }
+.mmenu-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  min-height: clamp(72px, 12.5svh, 220px); padding: 11px 12px 12px; border-radius: 12px; background: #0b0b0c; color: #fff;
+  text-decoration: none; font-family: 'IBM Plex Mono', monospace; transition: transform 0.15s ease; -webkit-tap-highlight-color: transparent; }
+.mmenu-tile::before { content: ""; position: absolute; inset: 0; opacity: 0.9;
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgba(var(--au1), 0.75), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, rgba(var(--au2), 0.6), transparent 60%),
+    radial-gradient(70% 90% at 100% 0%, rgba(var(--au3), 0.45), transparent 60%); }
+.mmenu-tile > * { position: relative; }
+.mmenu-tile:active { transform: scale(0.97); }
+.mmenu-tile:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.mmenu-tile b { font-size: clamp(14px, 2vw, 16px); font-weight: 700; letter-spacing: 0.06em; line-height: 1; }
+.mmenu-tile-meta { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 500; letter-spacing: 0.06em; opacity: 0.85; }
+.mmenu-tile-meta em { font-style: normal; font-weight: 700; }
+.mmenu-tile.is-active { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #000; }
+.mmenu-tile.is-active b::after { content: " •"; }
+.mmenu-chips { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
+.mmenu-chips a { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #d5d3ce; border-radius: 999px;
+  font: 600 11px 'IBM Plex Mono', monospace; letter-spacing: 0.1em; color: #000; text-decoration: none; }
+.mmenu-chips a:hover { border-color: #000; }
+.mmenu-chips a.is-active { background: #000; border-color: #000; color: #fff; }
+.mobile-overlay-bottom { padding-top: 14px; }
+.mmenu-foot { display: flex; align-items: center; gap: 18px; padding-top: 12px; border-top: 1px solid #eee; }
+.mmenu-foot .mobile-overlay-agent { flex: 1; margin: 0; padding: 0; }
+.mmenu-foot .sidebar-socials--overlay { display: flex; gap: 16px; margin: 0; padding: 0; }
+.mobile-overlay .signup--overlay { padding: 10px 0 0; }
+.mobile-overlay .signup--overlay .signup-hint { display: none; }
+html.agent-dark .mmenu-search { background: #1c1d21; border-color: #292a2e; color: #8b8a88; }
+html.agent-dark .mmenu-search:hover { color: #e8e6e3; }
+html.agent-dark .mmenu-tile { background: #0b0b0c; box-shadow: inset 0 0 0 1px #2a2b30; }
+html.agent-dark .mmenu-tile.is-active { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #e8e6e3; }
+html.agent-dark .mmenu-tile:focus-visible { outline-color: #e8e6e3; }
+html.agent-dark .mmenu-chips a { border-color: #34353a; color: #e8e6e3; }
+html.agent-dark .mmenu-chips a:hover { border-color: #e8e6e3; }
+html.agent-dark .mmenu-chips a.is-active { background: #e8e6e3; border-color: #e8e6e3; color: #141518; }
+html.agent-dark .mmenu-foot { border-top-color: #26272b; }
+html.agent-on .mmenu-tile.is-active { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px var(--agent); }
+html.agent-on .mmenu-chips a.is-active { background: var(--agent); border-color: var(--agent); color: #1d1e22; }
+@media (prefers-reduced-motion: reduce) { .mmenu-tile { transition: none; } }

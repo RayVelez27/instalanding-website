@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, Copy, Search } from "lucide-react";
-import { EVERYTHING, ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS, type Item } from "@/lib/libraryItems";
+import { EVERYTHING, GAME_ITEMS, ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS, type Item } from "@/lib/libraryItems";
 import { useLibrarySearch } from "@/hooks/useLibrarySearch";
 import SearchResults from "@/components/SearchResults";
 import WorksWith from "@/components/WorksWith";
@@ -15,10 +15,12 @@ import { track } from "@/lib/track";
  * The HOME hero: "Give Your Agent Taste", on two lines. On the left, describe what you
  * want; on the right, the best match, live as you type, one per category:
  * a landing page first, and Next steps through motion, systems, videos,
- * products and icons (then back to pages), each the best match for the same
+ * games, products and icons (then back to pages), each the best match for the same
  * words. Preview / HTML shows the item or its file; Copy code copies that whole
- * HTML file; Find a design opens the item showing. Before anyone
- * types, it matches the placeholder, so the hero always shows a real answer.
+ * HTML file; Find opens the item showing. Each slide has its own line under
+ * the headline, its own Find label ("Find a game") and its own example in the
+ * box; before anyone types, a slide matches its example, so it always shows a
+ * real answer that fits the words around it.
  *
  * Matching is keywords only: filler words dropped, any remaining word can
  * match an item's title, description, tags and uses; title hits count most,
@@ -32,7 +34,7 @@ import { track } from "@/lib/track";
  * the first time they are needed; the headline shrinks if a wide face would
  * overflow its column. The accent (the headline's last word, Find, the tabs,
  * Copy code) takes the match's own colour (data/heroAccents.ts), and the
- * last word changes per category (Taste, Moves, Style, Flair, Tools, Icons),
+ * last word changes per category (Taste, Moves, Style, Flair, Games, Tools, Icons),
  * revealed with the rest of the next design when Next's loading beat ends.
  *
  * Next has a short loading beat: the next design's picture and fonts load
@@ -78,22 +80,35 @@ const best = (items: readonly Item[], q: string): Item | undefined => {
   return hit;
 };
 
-type Cat = { kind: SheetKind; label: string; word: string; items: readonly Item[] };
-/** The categories Next steps through, in order, and the word each puts in the headline (five letters each) */
+type Cat = {
+  kind: SheetKind;
+  label: string;
+  /** The headline's last word (five letters each) */
+  word: string;
+  /** The line under the headline: what this category is, and what you do with it */
+  sub: string;
+  /** The search button: "Find" and the rest ("a game"), which phones drop */
+  find: string;
+  /** The search box's example, also what the slide matches before anyone types */
+  hint: string;
+  items: readonly Item[];
+};
+/** The categories Next steps through, in order. Each slide's words describe its own category */
 const CATS: Cat[] = (
   [
-    { kind: "page", label: "Landing page", word: "Taste", items: PAGE_ITEMS },
-    { kind: "motion", label: "Motion study", word: "Moves", items: MOTION_ITEMS },
-    { kind: "system", label: "Design system", word: "Style", items: SYSTEM_ITEMS },
-    { kind: "video", label: "Video", word: "Flair", items: VIDEO_ITEMS },
-    { kind: "product", label: "Product", word: "Tools", items: PRODUCT_ITEMS },
-    { kind: "icons", label: "Icon set", word: "Icons", items: ICON_ITEMS },
+    { kind: "page", label: "Landing page", word: "Taste", sub: "Find a landing page. Ship it as a single HTML file.", find: "a page", hint: PLACEHOLDER, items: PAGE_ITEMS },
+    { kind: "motion", label: "Motion study", word: "Moves", sub: "Find a motion study. Drop the movement into any page.", find: "motion", hint: "A playful scroll animation", items: MOTION_ITEMS },
+    { kind: "system", label: "Design system", word: "Style", sub: "Find a design system. Restyle your project with its tokens.", find: "a system", hint: "A dark fintech design system", items: SYSTEM_ITEMS },
+    { kind: "video", label: "Video", word: "Flair", sub: "Find a video. It renders live from a single HTML file.", find: "a video", hint: "A 3D car intro loop", items: VIDEO_ITEMS },
+    { kind: "game", label: "Game", word: "Games", sub: "Find a game. Play it here, ship it as a single HTML file.", find: "a game", hint: "A cosy puzzle game", items: GAME_ITEMS },
+    { kind: "product", label: "Product", word: "Tools", sub: "Find a product concept. Every control works, in one HTML file.", find: "a product", hint: "A smart energy dashboard", items: PRODUCT_ITEMS },
+    { kind: "icons", label: "Icon set", word: "Icons", sub: "Find an icon set. Copy one icon, or the whole set.", find: "icons", hint: "Animated shopping icons", items: ICON_ITEMS },
   ] as Cat[]
 ).filter((c) => c.items.length > 0);
 
-/** One match per category for the words (the placeholder's when empty, else the newest) */
+/** One match per category for the words (each slide's own example when empty, then the landing page's, else the newest) */
 const matchAll = (q: string) =>
-  CATS.map((c) => best(c.items, q || PLACEHOLDER) ?? best(c.items, PLACEHOLDER) ?? c.items[0]);
+  CATS.map((c) => best(c.items, q || c.hint) ?? best(c.items, PLACEHOLDER) ?? c.items[0]);
 
 const slugOf = (it: Item) => it.to.split("/").pop() ?? "";
 const LIME = "#e4ff3a";
@@ -164,7 +179,7 @@ const HomeHero = () => {
   }, [q]);
 
   const matches = useMemo(() => matchAll(typed), [typed]);
-  const { kind, label, word } = CATS[cat];
+  const { kind, label, word, sub, find, hint } = CATS[cat];
   const match = matches[cat];
   const next = CATS[(cat + 1) % CATS.length];
   const slug = slugOf(match);
@@ -270,7 +285,7 @@ const HomeHero = () => {
             <em>{word}</em>
           </span>
         </h1>
-        <p className="hh-sub">Find a design. Ship it as a single HTML file.</p>
+        <p className="hh-sub">{sub}</p>
         <form
           className="hh-ask"
           role="search"
@@ -285,14 +300,14 @@ const HomeHero = () => {
             type="search"
             {...search.inputProps}
             aria-controls="hh-search-results"
-            placeholder={PLACEHOLDER}
+            placeholder={hint}
             aria-label="Describe what you want"
             aria-describedby="hh-match"
             enterKeyHint="search"
             autoComplete="off"
           />
           <button type="submit" className="hh-go">
-            Find<span className="hh-go-more">&nbsp;a design</span>
+            Find<span className="hh-go-more">&nbsp;{find}</span>
             <ArrowRight size={18} aria-hidden="true" />
           </button>
           {search.open && q && (

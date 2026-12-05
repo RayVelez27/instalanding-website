@@ -148,7 +148,7 @@ const IconSetModal = ({ set, onClose }: { set: IconSetEntry; onClose: () => void
           <div className="pmodal-main">
             <section className="pmodal-stage-col" aria-label="The set">
               <div className="pmodal-toolbar">
-                <span className="pmodal-note">LIVE · HOVER THE ICONS</span>
+                <span className="pmodal-note">{set.hint ?? "LIVE · HOVER THE ICONS"}</span>
               </div>
               <div className="icon-set-stage">
                 <iframe key={set.slug} src={set.demo} title={`${set.title}, live`} />

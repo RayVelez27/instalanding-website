@@ -24,6 +24,8 @@ const Motion = lazy(() => import("./pages/Motion"));
 const Ecomm = lazy(() => import("./pages/Ecomm"));
 const Videos = lazy(() => import("./pages/Videos"));
 const Products = lazy(() => import("./pages/Products"));
+const Games = lazy(() => import("./pages/Games"));
+const Avatars = lazy(() => import("./pages/Avatars"));
 const Icons = lazy(() => import("./pages/Icons"));
 import { useThemeClasses } from "./hooks/useAgentDark";
 const World = lazy(() => import("./pages/World"));
@@ -98,9 +100,15 @@ const AppRoutes = () => {
         {/* MOVIES was renamed VIDEOS; old links land on the new URLs (public/_redirects 301s them on Netlify) */}
         <Route path="/movies" element={<Navigate to="/videos" replace />} />
         <Route path="/movies/:slug" element={<MoviesRedirect />} />
+        {/* GAMES: playable browser games, one HTML file each */}
+        <Route path="/games" element={<Games />} />
+        <Route path="/games/:slug" element={<Games />} />
         {/* ICONS: animated icon sets, each icon its own file */}
         <Route path="/icons" element={<Icons />} />
         <Route path="/icons/:slug" element={<Icons />} />
+        {/* AVATARS: a character for any project, one HTML file each */}
+        <Route path="/avatars" element={<Avatars />} />
+        <Route path="/avatars/:slug" element={<Avatars />} />
         {/* PRODUCTS: operable product concepts (not the parked /product category) */}
         <Route path="/products" element={<Products />} />
         <Route path="/products/:slug" element={<Products />} />
@@ -143,7 +151,9 @@ const AppRoutes = () => {
             <Route path="/systems/:slug" element={<Systems overlay />} />
             <Route path="/videos/:slug" element={<Videos overlay />} />
             <Route path="/products/:slug" element={<Products overlay />} />
+            <Route path="/games/:slug" element={<Games overlay />} />
             <Route path="/icons/:slug" element={<Icons overlay />} />
+            <Route path="/avatars/:slug" element={<Avatars overlay />} />
           </Routes>
         </Suspense>
       )}
