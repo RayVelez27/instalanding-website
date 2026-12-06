@@ -6873,8 +6873,8 @@ html.agent-dark .hx-end .site-footer-links li:last-child a, html.agent-dark .hx-
 /* The picture at its own shape (2:1), inset in the frame, so nothing is clipped at the edges */
 .hh-card-in { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 9px; background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
 .hh-shot { position: absolute; inset: 0; display: block; }
-.hh-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; animation: hh-fade 0.45s ease both; transition: transform 0.8s var(--home-ease); }
-.hh-shot:hover img { transform: scale(1.02); }
+.hh-shot .hh-pic { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; animation: hh-fade 0.45s ease both; transition: transform 0.8s var(--home-ease); }
+.hh-shot:hover .hh-pic { transform: scale(1.02); }
 .hh-shot:focus-visible { outline: 2px solid var(--hh-accent); outline-offset: -3px; border-radius: 9px; }
 @keyframes hh-fade { from { opacity: 0; } to { opacity: 1; } }
 .hh-code { position: absolute; inset: 0; margin: 0; padding: 18px 20px; overflow: auto; background: #111110; color: #cfcdc8; font: 400 12px/1.65 'IBM Plex Mono', monospace; white-space: pre; tab-size: 2; scrollbar-width: thin; scrollbar-color: #333 transparent; }
@@ -6895,10 +6895,10 @@ html.agent-dark .hh { background: #0f0e0d; box-shadow: 0 0 0 1px #2e2f34; }
 .hh.is-loading .hh-load { opacity: 1; }
 .hh.is-loading .hh-load::before { animation: hh-sweep 0.9s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
 @keyframes hh-sweep { to { transform: translateX(100%); } }
-.hh-l > *, .hh-r-label, .hh-brand, .hh-shot img, .hh-code { transition: opacity 0.4s ease, filter 0.4s ease, transform 0.6s var(--home-ease); }
+.hh-l > *, .hh-r-label, .hh-brand, .hh-shot .hh-pic, .hh-code { transition: opacity 0.4s ease, filter 0.4s ease, transform 0.6s var(--home-ease); }
 .hh.is-loading .hh-l > *:not(.hh-ask), .hh.is-loading .hh-r-label, .hh.is-loading .hh-brand { opacity: 0.38; filter: blur(3px); transition-duration: 0.22s; }
 .hh.is-loading .hh-ask { opacity: 0.6; transition-duration: 0.22s; }
-.hh.is-loading .hh-shot img, .hh.is-loading .hh-code { opacity: 0.3; filter: blur(8px) saturate(0.6); transform: scale(1.015); transition-duration: 0.22s; }
+.hh.is-loading .hh-shot .hh-pic, .hh.is-loading .hh-code { opacity: 0.3; filter: blur(8px) saturate(0.6); transform: scale(1.015); transition-duration: 0.22s; }
 .hh-card-in::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--hh-accent) 22%, rgba(255, 255, 255, 0.1)) 50%, transparent 70%); background-size: 250% 100%; transition: opacity 0.3s ease; }
 .hh.is-loading .hh-card-in::after { opacity: 1; animation: hh-shimmer 1.1s linear infinite; }
 @keyframes hh-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
@@ -6932,10 +6932,10 @@ html.agent-dark .hh { background: #0f0e0d; box-shadow: 0 0 0 1px #2e2f34; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hx-term-spin, .hx-term-status.is-done,
-  .hh-title > span, .hh-shot img, .hh.is-loading .hh-load::before, .hh.is-loading .hh-card-in::after { animation: none; }
-  .hh.is-loading .hh-l > *, .hh.is-loading .hh-r-label, .hh.is-loading .hh-brand, .hh.is-loading .hh-shot img, .hh.is-loading .hh-code { filter: none; transform: none; }
+  .hh-title > span, .hh-shot .hh-pic, .hh.is-loading .hh-load::before, .hh.is-loading .hh-card-in::after { animation: none; }
+  .hh.is-loading .hh-l > *, .hh.is-loading .hh-r-label, .hh.is-loading .hh-brand, .hh.is-loading .hh-shot .hh-pic, .hh.is-loading .hh-code { filter: none; transform: none; }
   .hh, .hh-card, .hh-title em { transition: none; }
-  .hh-shot img, .hh-go, .hh-go svg { transition: none; }
+  .hh-shot .hh-pic, .hh-go, .hh-go svg { transition: none; }
 }
 
 /* ===================================================================

@@ -19,8 +19,10 @@ import { track } from "@/lib/track";
  * words. Preview / HTML shows the item or its file; Copy code copies that whole
  * HTML file; Find opens the item showing. Each slide has its own line under
  * the headline, its own Find label ("Find a game") and its own example in the
- * box; before anyone types, a slide matches its example, so it always shows a
- * real answer that fits the words around it.
+ * box; before anyone types, a slide shows its pick (a hand-chosen item) or
+ * else matches its example, so it always shows a real answer that fits the
+ * words around it. Each slide's opening item plays as a short silent loop
+ * (public/hero-loops/), its picture the poster.
  *
  * Matching is keywords only: filler words dropped, any remaining word can
  * match an item's title, description, tags and uses; title hits count most,
@@ -91,24 +93,48 @@ type Cat = {
   find: string;
   /** The search box's example, also what the slide matches before anyone types */
   hint: string;
+  /** The item the slide shows before anyone types (its key), when it is chosen by hand */
+  pick?: string;
   items: readonly Item[];
 };
 /** The categories Next steps through, in order. Each slide's words describe its own category */
 const CATS: Cat[] = (
   [
     { kind: "page", label: "Landing page", word: "Taste", sub: "Find a landing page. Ship it as a single HTML file.", find: "a page", hint: PLACEHOLDER, items: PAGE_ITEMS },
-    { kind: "motion", label: "Motion study", word: "Moves", sub: "Find a motion study. Drop the movement into any page.", find: "motion", hint: "A playful scroll animation", items: MOTION_ITEMS },
+    { kind: "motion", label: "Motion study", word: "Moves", sub: "Find a motion study. Drop the movement into any page.", find: "motion", hint: "A surreal eye that rolls its iris", pick: "m:aeon-flux-eye-roll", items: MOTION_ITEMS },
     { kind: "system", label: "Design system", word: "Style", sub: "Find a design system. Restyle your project with its tokens.", find: "a system", hint: "A dark fintech design system", items: SYSTEM_ITEMS },
-    { kind: "video", label: "Video", word: "Flair", sub: "Find a video. It renders live from a single HTML file.", find: "a video", hint: "A 3D car intro loop", items: VIDEO_ITEMS },
-    { kind: "game", label: "Game", word: "Games", sub: "Find a game. Play it here, ship it as a single HTML file.", find: "a game", hint: "A cosy puzzle game", items: GAME_ITEMS },
-    { kind: "product", label: "Product", word: "Tools", sub: "Find a product concept. Every control works, in one HTML file.", find: "a product", hint: "A smart energy dashboard", items: PRODUCT_ITEMS },
+    { kind: "video", label: "Video", word: "Flair", sub: "Find a video. It renders live from a single HTML file.", find: "a video", hint: "A 3D clay terrain loop", pick: "v:clay-cube-terrain", items: VIDEO_ITEMS },
+    { kind: "game", label: "Game", word: "Games", sub: "Find a game. Play it here, ship it as a single HTML file.", find: "a game", hint: "A cosy night house to explore", pick: "g:night-house", items: GAME_ITEMS },
+    { kind: "product", label: "Product", word: "Tools", sub: "Find a product concept. Every control works, in one HTML file.", find: "a product", hint: "A bento motion studio dashboard", pick: "d:bento-dashboard", items: PRODUCT_ITEMS },
     { kind: "icons", label: "Icon set", word: "Icons", sub: "Find an icon set. Copy one icon, or the whole set.", find: "icons", hint: "Animated shopping icons", items: ICON_ITEMS },
   ] as Cat[]
 ).filter((c) => c.items.length > 0);
 
-/** One match per category for the words (each slide's own example when empty, then the landing page's, else the newest) */
+/** One match per category for the words (when empty, the slide's pick, else its own example; then the landing page's, else the newest) */
 const matchAll = (q: string) =>
-  CATS.map((c) => best(c.items, q || c.hint) ?? best(c.items, PLACEHOLDER) ?? c.items[0]);
+  CATS.map(
+    (c) =>
+      (!q && c.pick ? c.items.find((it) => it.key === c.pick) : undefined) ??
+      best(c.items, q || c.hint) ??
+      best(c.items, PLACEHOLDER) ??
+      c.items[0],
+  );
+
+/**
+ * Short silent loops (6–8s, 1200×600, cut to loop seamlessly) of each slide's
+ * opening item, recorded from the item's own file; the picture stays the
+ * poster and stands in under reduced motion or for any other match.
+ */
+const LOOPS: Record<string, string> = {
+  "p:card-scanner-finance-page": "/hero-loops/p-card-scanner-finance-page.mp4",
+  "m:aeon-flux-eye-roll": "/hero-loops/m-aeon-flux-eye-roll.mp4",
+  "s:drift": "/hero-loops/s-drift.mp4",
+  "v:clay-cube-terrain": "/hero-loops/v-clay-cube-terrain.mp4",
+  "g:night-house": "/hero-loops/g-night-house.mp4",
+  "d:bento-dashboard": "/hero-loops/d-bento-dashboard.mp4",
+  "i:ecommerce-illustrations": "/hero-loops/i-ecommerce-illustrations.mp4",
+};
+const stillQuery = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const slugOf = (it: Item) => it.to.split("/").pop() ?? "";
 const LIME = "#e4ff3a";
@@ -134,6 +160,15 @@ const prepare = async (it: Item) => {
   const img = new Image();
   img.src = it.image;
   const jobs: Promise<unknown>[] = [img.decode().catch(() => undefined)];
+  const loop = LOOPS[it.key];
+  if (loop && !stillQuery()) {
+    // The next slide's loop starts buffering in the beat, so it plays when the slide lands
+    const v = document.createElement("video");
+    v.muted = true;
+    v.preload = "auto";
+    v.src = loop;
+    jobs.push(new Promise((r) => v.addEventListener("canplay", r, { once: true })));
+  }
   if (f && document.fonts) {
     jobs.push(
       document.fonts.load(`${f.di ? "italic " : ""}${f.dw} 64px ${f.d}`).catch(() => undefined),
@@ -170,6 +205,13 @@ const HomeHero = () => {
   const [view, setView] = useState<"preview" | "html">("preview");
   const [html, setHtml] = useState("");
   const [copied, setCopied] = useState(false);
+  const [still, setStill] = useState(stillQuery);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const on = () => setStill(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   const copyTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
@@ -354,7 +396,24 @@ const HomeHero = () => {
           <div className="hh-card-in">
             {view === "preview" ? (
               <Link to={match.to} state={state} className="hh-shot" aria-label={`Open ${match.title}`}>
-                <img key={match.key} src={match.image} alt="" width={1200} height={600} decoding="async" />
+                {LOOPS[match.key] && !still ? (
+                  <video
+                    key={match.key}
+                    className="hh-pic"
+                    src={LOOPS[match.key]}
+                    poster={match.image}
+                    width={1200}
+                    height={600}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <img key={match.key} className="hh-pic" src={match.image} alt="" width={1200} height={600} decoding="async" />
+                )}
               </Link>
             ) : (
               <pre className="hh-code" tabIndex={0} aria-label={`The HTML of ${match.title}`}>
