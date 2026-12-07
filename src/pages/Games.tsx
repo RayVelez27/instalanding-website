@@ -7,13 +7,11 @@ import SiteTopBar from "@/components/SiteTopBar";
 import RouteBanner from "@/components/RouteBanner";
 import LibraryCard from "@/components/LibraryCard";
 import DemoCode from "@/components/DemoCode";
-import { AgentPanel } from "@/components/AgentMode";
 import { games, getGameBySlug, type GameEntry } from "@/data/games";
 import { asPage, fileSize, readableSource } from "@/lib/bigDemo";
 import { loadDemoSource } from "@/lib/demoSource";
 import { useCopyCode } from "@/lib/useCopyCode";
 import { useOverlayNav } from "@/hooks/useOverlayNav";
-import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
 import { useIsCompact } from "@/hooks/useIsCompact";
@@ -390,7 +388,6 @@ const Games = ({ overlay }: { overlay?: boolean }) => {
   // A chip needs two items behind it
   const tags = useMemo(() => rankTags(games.map(tagsOf), 2), []);
   const shown = filter === "all" ? ordered() : ordered().filter((e) => tagsOf(e).includes(filter));
-  useAgentDark();
 
   useSeo({
     title: open ? open.title : "Games",
@@ -435,7 +432,6 @@ const Games = ({ overlay }: { overlay?: boolean }) => {
           title="GAMES"
           description="Games you can play right here: one HTML file each, the art, the sound and every control inside."
         />
-        <AgentPanel />
 
         <div className="media-grid layer-grid">
           <FilterRow tags={tags} total={games.length} active={filter} onPick={setFilter} label="Filter games" />

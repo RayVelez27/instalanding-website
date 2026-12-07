@@ -26,6 +26,10 @@
 /free-html-landing-page-template     /free-html-landing-page-templates/  301
 /ai-landing-page-template            /ai-landing-page-templates/      301
 
+# The hosted MCP server was retired on Dec 6, 2026. /mcp answers 410 Gone from the
+# CDN (no function runs), so connected clients learn it is gone and stop asking.
+/mcp  /mcp-gone.txt  410!
+
 # PostHog, proxied through our own domain so ad blockers don't drop it
 # (src/lib/posthog.ts sets api_host to /ingest). Assets first, then the API.
 /ingest/static/*  https://us-assets.i.posthog.com/static/:splat  200

@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import SiteTopBar from "@/components/SiteTopBar";
-import { AgentPanel } from "@/components/AgentMode";
 import { GAME_ITEMS, ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS } from "@/lib/libraryItems";
 import HomeHero from "@/components/HomeHero";
 import HomeFeature from "@/components/HomeFeature";
 import HomeRow from "@/components/HomeRow";
 import HomeAgents from "@/components/HomeAgents";
 import SiteFooter from "@/components/SiteFooter";
-import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 
 /**
@@ -38,7 +36,6 @@ const useToast = () => {
 
 /* ── the page ── */
 const Home = () => {
-  useAgentDark();
   useSeo({
     title: "InstaLanding.ai — Premium HTML for Humans and Agents",
     rawTitle: true,
@@ -47,42 +44,6 @@ const Home = () => {
     canonical: "/",
   });
   const { msg, say } = useToast();
-
-  // The hero has its own search (Find a design), so the top bar's search waits until it has
-  // scrolled out from under the sticky bar, and steps aside again the moment it comes back
-  const [askInView, setAskInView] = useState(true);
-  useEffect(() => {
-    const ask = document.querySelector(".hh-ask");
-    const bar = document.querySelector<HTMLElement>(".home > .home-top");
-    if (!ask) return;
-    let io: IntersectionObserver | undefined;
-    const watch = () => {
-      io?.disconnect();
-      // Only a sticky bar covers the page; on phones it scrolls away with it
-      const cover = bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0;
-      io = new IntersectionObserver(([e]) => setAskInView(e.isIntersecting), { rootMargin: `-${cover}px 0px 0px 0px` });
-      io.observe(ask);
-    };
-    watch();
-    window.addEventListener("resize", watch);
-    return () => {
-      io?.disconnect();
-      window.removeEventListener("resize", watch);
-    };
-  }, []);
-
-  // ⌘K while the bar's search is hidden: the hero's box takes it
-  useEffect(() => {
-    if (!askInView) return;
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        document.querySelector<HTMLInputElement>(".hh-ask input")?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [askInView]);
 
   // Sections fade up as they arrive (on desktop; phones show the whole page at once)
   useEffect(() => {
@@ -110,11 +71,10 @@ const Home = () => {
   return (
     <div className="app-layout">
       <Sidebar />
-      <main className={`home${askInView ? " is-ask-in-view" : ""}`}>
+      <main className="home">
         <SiteTopBar />
 
         <HomeHero />
-        <AgentPanel />
 
         <HomeFeature />
         <HomeRow

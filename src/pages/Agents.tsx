@@ -3,26 +3,24 @@ import { useLocation } from "react-router-dom";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import SiteTopBar from "@/components/SiteTopBar";
-import { AgentPanel } from "@/components/AgentMode";
 import AgentSwitchboard from "@/components/AgentSwitchboard";
 import FileMap from "@/components/FileMap";
 import { copyText } from "@/lib/copyText";
-import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
-import { MCP_CLIENTS, MCP_URL, NPM_PUBLISHED } from "@/lib/agentMode";
+import { NPM_PUBLISHED } from "@/lib/site";
 import { track } from "@/lib/track";
 
 /**
  * The manifesto for agents, in HOME's design language: a dark hero with the
  * agent's session running in a terminal, then section heads with a hairline
- * (HOME's .hx-head), the loop as six cards, the four ways in as tabs, the
+ * (HOME's .hx-head), the loop as six cards, the ways in as tabs, the
  * handoff as a dark band, the manifesto as numbered cards, the file exhibit
  * and the endpoints. Light and dark; one mobile breakpoint.
  *
  * Every command on this page is real and every file it names is served: the
  * page is documentation an agent can act on, so it must never describe
- * something that does not exist yet. NPM_PUBLISHED (src/lib/agentMode.ts)
- * gates the npx lines here and in Agent Mode.
+ * something that does not exist yet. NPM_PUBLISHED (src/lib/site.ts)
+ * gates the npx lines.
  */
 
 /** Demo whose header comment is shown as the "every file is a map" exhibit. */
@@ -50,8 +48,8 @@ const TENETS: { title: string; body: string }[] = [
     body: "Each reference build opens with a header comment — where the tokens live, the sections in order, what each script does, what breaks when you change it — and marks its regions with data-section.",
   },
   {
-    title: "One protocol, every agent.",
-    body: "A CLI, an MCP server, plain HTTP and a SKILL.md, all reading the same files. No per-agent integrations to rot. If your agent has a shell or a fetch, it is supported.",
+    title: "One set of files, every agent.",
+    body: "A SKILL.md and plain HTTP, all reading the same files. No servers to connect, no per-agent integrations to rot. If your agent can fetch a URL, it is supported.",
   },
   {
     title: "Fictional by default.",
@@ -149,18 +147,15 @@ const Head = ({ id, title, sub }: { id: string; title: string; sub: string }) =>
   </div>
 );
 
-/** One tab per way in; MCP has a second row, one pill per client */
-const WAYS = ["MCP", "HTTP", "SKILL.md", "CLI"] as const;
+/** One tab per way in */
+const WAYS = ["SKILL.md", "HTTP", "CLI"] as const;
 type Way = (typeof WAYS)[number];
 const WAY_NOTES: { name: Way; note: string }[] = [
-  { name: "MCP", note: "one URL, no key" },
-  { name: "HTTP", note: "any fetch works" },
   { name: "SKILL.md", note: "teach it once" },
+  { name: "HTTP", note: "any fetch works" },
   { name: "CLI", note: NPM_PUBLISHED ? "for a shell" : "npm, coming soon" },
 ];
-const Ways = ({ way, setWay }: { way: Way; setWay: (w: Way) => void }) => {
-  const [client, setClient] = useState(0);
-  return (
+const Ways = ({ way, setWay }: { way: Way; setWay: (w: Way) => void }) => (
     <div className="ag-ways">
       <div className="ag-seg" role="tablist" aria-label="Ways in">
         {WAYS.map((w) => (
@@ -170,34 +165,6 @@ const Ways = ({ way, setWay }: { way: Way; setWay: (w: Way) => void }) => {
         ))}
       </div>
       <div className="ag-way" id="ag-way-panel" role="tabpanel" aria-labelledby={`ag-way-${way}`}>
-        {way === "MCP" && (
-          <>
-            <div className="ag-way-l">
-              <h3>One URL, nothing to install.</h3>
-              <p>
-                Hosted at <code>{MCP_URL}</code> over Streamable HTTP, CORS-open, no key. Every prompt is also a resource at{" "}
-                <code>instalanding://prompt/&lt;slug&gt;</code>.
-              </p>
-              <p className="ag-way-label">Tools</p>
-              <ul className="ag-chips">
-                {["search_prompts", "inspect_prompt", "get_prompt", "get_demo_source", "list_categories", "search_systems", "get_system", "get_motion"].map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="ag-way-r">
-              <div className="ag-pills" role="tablist" aria-label="MCP client">
-                {MCP_CLIENTS.map((c, i) => (
-                  <button key={c.name} type="button" role="tab" aria-selected={client === i} className={client === i ? "is-on" : undefined} onClick={() => setClient(i)}>
-                    {c.name}
-                  </button>
-                ))}
-              </div>
-              <p className="ag-where">{MCP_CLIENTS[client].where}</p>
-              <Code label={`${MCP_CLIENTS[client].name} · MCP config`} code={MCP_CLIENTS[client].block} />
-            </div>
-          </>
-        )}
         {way === "HTTP" && (
           <>
             <div className="ag-way-l">
@@ -231,7 +198,7 @@ const Ways = ({ way, setWay }: { way: Way; setWay: (w: Way) => void }) => {
                 </p>
               ) : (
                 <p>
-                  <strong>The CLI lands with the npm release.</strong> Until then, the hosted MCP server and plain HTTP do everything it does.
+                  <strong>The CLI lands with the npm release.</strong> Until then, SKILL.md and plain HTTP do everything it does.
                 </p>
               )}
             </div>
@@ -249,8 +216,7 @@ const Ways = ({ way, setWay }: { way: Way; setWay: (w: Way) => void }) => {
         )}
       </div>
     </div>
-  );
-};
+);
 
 /** The handoff, with its brackets marked as the parts to fill in */
 const Handoff = () => (
@@ -271,9 +237,8 @@ const ENDPOINTS: { path: string; href?: string; does: string }[] = [
 ];
 
 const Agents = () => {
-  useAgentDark();
   const { hash } = useLocation();
-  const [way, setWay] = useState<Way>("MCP");
+  const [way, setWay] = useState<Way>("SKILL.md");
   // A way picked in the hero's diagram opens its tab further down
   const pickWay = (w: Way) => {
     setWay(w);
@@ -283,7 +248,7 @@ const Agents = () => {
   useSeo({
     title: "For Agents — Give Your Agent Better Taste",
     description:
-      "INSTALANDING.AI is a library of landing pages and UI components written for coding agents: a CLI, an MCP server, plain HTTP and a SKILL.md, all reading the same one-shot briefs and single-file reference builds.",
+      "INSTALANDING.AI is a library of landing pages and UI components written for coding agents: a SKILL.md and plain HTTP, both reading the same one-shot briefs and single-file reference builds. Nothing to install, no key.",
     canonical: "/agents",
   });
 
@@ -299,12 +264,11 @@ const Agents = () => {
       <Sidebar />
       <main className="home ag">
         <SiteTopBar />
-        <AgentPanel />
 
         <section className="ag-hero" aria-labelledby="ag-title">
           <div className="ag-hero-l">
             <p className="ag-hero-k">
-              <span className="ag-live" aria-hidden="true" /> FOR AGENTS · ONE PROTOCOL
+              <span className="ag-live" aria-hidden="true" /> FOR AGENTS · PLAIN FILES
             </p>
             <h1 id="ag-title">
               <span>Give your agent</span> <span>better <em>taste.</em></span>
@@ -325,7 +289,7 @@ const Agents = () => {
                 <b>0</b> keys or accounts
               </li>
               <li>
-                <b>4</b> ways in
+                <b>{WAYS.length}</b> ways in
               </li>
               <li>
                 <b>1</b> HTML file per build
@@ -351,7 +315,7 @@ const Agents = () => {
         </section>
 
         <section className="ag-sec" id="agents-ways" aria-labelledby="agents-ways-t">
-          <Head id="agents-ways-t" title="Four ways in, one library" sub="An MCP server, plain HTTP, a SKILL.md and a CLI, all reading the same files." />
+          <Head id="agents-ways-t" title="Three ways in, one library" sub="A SKILL.md, plain HTTP and (soon) a CLI, all reading the same files." />
           <Ways way={way} setWay={setWay} />
         </section>
 

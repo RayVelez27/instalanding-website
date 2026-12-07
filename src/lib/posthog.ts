@@ -14,8 +14,8 @@
  * - The project token is public by design: it ships to every browser.
  *
  * The site's own events go through track() in src/lib/track.ts. AI crawlers and
- * MCP calls never run this script; netlify/edge-functions/ai-crawl.mjs and
- * netlify/functions/mcp.mjs send those to the same project server-side.
+ * Crawlers never run this script; netlify/edge-functions/ai-crawl.mjs sends
+ * those to the same project server-side.
  */
 type PostHog = {
   init: (token: string, config: Record<string, unknown>) => void;

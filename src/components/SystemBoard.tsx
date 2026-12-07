@@ -1,7 +1,7 @@
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check, Copy, ExternalLink } from "lucide-react";
-import { SITE_URL } from "@/lib/agentMode";
+import { SITE_URL } from "@/lib/site";
 import { componentSnippet, type Specimen, type SpecimenGroup, type SpecimenToken } from "@/lib/systemSpecimen";
 import type { SystemEntry } from "@/data/systems";
 import type { PromptEntry } from "@/data/prompts";

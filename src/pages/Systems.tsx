@@ -4,9 +4,7 @@ import Sidebar from "@/components/Sidebar";
 import SystemModal from "@/components/SystemModal";
 import SiteTopBar from "@/components/SiteTopBar";
 import RouteBanner from "@/components/RouteBanner";
-import { AgentPanel } from "@/components/AgentMode";
 import { useOverlayNav } from "@/hooks/useOverlayNav";
-import { useAgentDark } from "@/hooks/useAgentDark";
 import FilterRow from "@/components/FilterRow";
 import { useViewPref } from "@/hooks/useViewPref";
 import SystemBook from "@/components/SystemBook";
@@ -16,7 +14,7 @@ import { getSystemBySlug, systemCover, systems, type SystemEntry } from "@/data/
 import { getPromptBySlug, interleaveByTheme, type PromptEntry } from "@/data/prompts";
 import { useSpecimen } from "@/lib/systemSpecimen";
 import { systemAgentInstruction } from "@/lib/systemAgent";
-import { SITE_URL } from "@/lib/agentMode";
+import { SITE_URL } from "@/lib/site";
 import { useSeo } from "@/hooks/useSeo";
 
 /**
@@ -65,7 +63,6 @@ const Systems = ({ overlay }: { overlay?: boolean }) => {
   const navigate = useNavigate();
   const { close, go } = useOverlayNav(overlay, "/systems");
   const open = getSystemBySlug(slug);
-  useAgentDark();
   const [filter, setFilter] = useState("all");
   const [view] = useViewPref("il-systems-view", "book");
   const tags = useMemo(() => rankTags(systems.map(systemTagsOf)), []);
@@ -111,7 +108,6 @@ const Systems = ({ overlay }: { overlay?: boolean }) => {
             description="The language behind the pages. Tokens, working components and agent instructions, extracted from real HTML."
           />
         )}
-        <AgentPanel />
 
         <div className={`media-grid layer-grid${view === "grid" ? "" : " media-grid--view"}`}>
           {view === "grid" ? (

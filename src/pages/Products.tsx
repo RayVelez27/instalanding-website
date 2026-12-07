@@ -7,13 +7,11 @@ import SiteTopBar from "@/components/SiteTopBar";
 import RouteBanner from "@/components/RouteBanner";
 import LibraryCard from "@/components/LibraryCard";
 import DemoCode from "@/components/DemoCode";
-import { AgentPanel } from "@/components/AgentMode";
 import { products, getProductBySlug, type ProductEntry } from "@/data/products";
 import { asPage, fileSize, readableSource } from "@/lib/bigDemo";
 import { loadDemoSource } from "@/lib/demoSource";
 import { useCopyCode } from "@/lib/useCopyCode";
 import { useOverlayNav } from "@/hooks/useOverlayNav";
-import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
 import { useIsCompact } from "@/hooks/useIsCompact";
@@ -390,7 +388,6 @@ const Products = ({ overlay }: { overlay?: boolean }) => {
   // A chip needs two items behind it
   const tags = useMemo(() => rankTags(products.map(tagsOf), 2), []);
   const shown = filter === "all" ? ordered() : ordered().filter((e) => tagsOf(e).includes(filter));
-  useAgentDark();
 
   useSeo({
     title: open ? open.title : "Products",
@@ -435,7 +432,6 @@ const Products = ({ overlay }: { overlay?: boolean }) => {
           title="PRODUCTS"
           description="Product concepts you can actually operate: devices and apps, one HTML file each, every control drawn and wired inside."
         />
-        <AgentPanel />
 
         <div className="media-grid layer-grid">
           <FilterRow tags={tags} total={products.length} active={filter} onPick={setFilter} label="Filter products" />

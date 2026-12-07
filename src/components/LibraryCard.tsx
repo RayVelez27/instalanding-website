@@ -31,8 +31,9 @@ export interface LibraryCardProps {
   frames?: string[];
   /** Resolves to the text COPY CODE puts on the clipboard; no button without it */
   copy?: () => Promise<string>;
-  /** "COPY CODE" unless set (Agent Mode copies a task instead) */
+  /** "COPY CODE" unless set */
   copyLabel?: string;
+  /** The copy is an instruction for an agent, not HTML (a design system's COPY FOR AGENT) */
   agent?: boolean;
   onCopied?: (message: string) => void;
   /**

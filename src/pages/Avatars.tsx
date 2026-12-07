@@ -7,14 +7,12 @@ import SiteTopBar from "@/components/SiteTopBar";
 import RouteBanner from "@/components/RouteBanner";
 import LibraryCard from "@/components/LibraryCard";
 import DemoCode from "@/components/DemoCode";
-import { AgentPanel } from "@/components/AgentMode";
 import { avatars, getAvatarBySlug, type AvatarEntry } from "@/data/avatars";
 import { asPage, fileSize, readableSource } from "@/lib/bigDemo";
 import { loadDemoSource } from "@/lib/demoSource";
 import { useCopyCode } from "@/lib/useCopyCode";
 import { copyTextLater } from "@/lib/copyText";
 import { useOverlayNav } from "@/hooks/useOverlayNav";
-import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
 import { useIsCompact } from "@/hooks/useIsCompact";
@@ -421,7 +419,6 @@ const Avatars = ({ overlay }: { overlay?: boolean }) => {
   const [filter, setFilter] = useState("all");
   const tags = useMemo(() => rankTags(avatars.map(tagsOf), 2), []);
   const shown = filter === "all" ? ordered() : ordered().filter((e) => tagsOf(e).includes(filter));
-  useAgentDark();
 
   useSeo({
     title: open ? `${open.title}, an avatar` : "Avatars",
@@ -454,7 +451,6 @@ const Avatars = ({ overlay }: { overlay?: boolean }) => {
           title="AVATARS"
           description="Characters for any project, like a design system for one character: a single HTML file with the art, the rig, its states and a small API inside."
         />
-        <AgentPanel />
 
         <div className="media-grid layer-grid">
           {tags.length > 0 && <FilterRow tags={tags} total={avatars.length} active={filter} onPick={setFilter} label="Filter avatars" />}

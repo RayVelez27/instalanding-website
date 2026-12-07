@@ -4,9 +4,8 @@ import { ArrowRight, ArrowUp } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { feedPrompts, promptsInCategory, type PromptEntry } from "@/data/prompts";
 import PromptThumb from "@/components/PromptThumb";
-import { copyText, copyTextLater } from "@/lib/copyText";
+import { copyTextLater } from "@/lib/copyText";
 import { loadDemoSource } from "@/lib/demoSource";
-import { agentHandoff, useAgentMode } from "@/lib/agentMode";
 import FilterRow from "@/components/FilterRow";
 import PageCrate from "@/components/PageCrate";
 import LibraryCard from "@/components/LibraryCard";
@@ -24,19 +23,17 @@ const pageSub = (p: PromptEntry) =>
         .join(" · ")
         .replace(/-/g, " ") || p.categoryLabel.toLowerCase();
 
-const PageCard = ({ entry, agent }: { entry: PromptEntry; agent: boolean }) => {
+const PageCard = ({ entry }: { entry: PromptEntry }) => {
   const location = useLocation();
   const asModal = { backgroundLocation: location };
   /* COPY CODE puts the demo's whole HTML file on the clipboard, like the detail
      view's. An entry with no single-file demo (code in its own repo) copies its
-     prompt; Agent Mode copies a task for the user's agent; a video has none. */
+     prompt; a video has none. */
   const copy = entry.youtube
     ? undefined
-    : agent
-      ? async () => agentHandoff(entry)
-      : entry.demo
-        ? () => loadDemoSource(entry.demo!)
-        : () => loadBrief("page", entry.slug, entry.prompt);
+    : entry.demo
+      ? () => loadDemoSource(entry.demo!)
+      : () => loadBrief("page", entry.slug, entry.prompt);
   return (
     <LibraryCard
       kind="page"
@@ -47,10 +44,9 @@ const PageCard = ({ entry, agent }: { entry: PromptEntry; agent: boolean }) => {
       art={<PromptThumb entry={entry} />}
       video={!!entry.youtube}
       copy={copy}
-      agent={agent && !entry.youtube}
-      copyLabel={agent ? "COPY FOR AGENT" : entry.demo ? "COPY CODE" : "COPY PROMPT"}
+      copyLabel={entry.demo ? "COPY CODE" : "COPY PROMPT"}
       onPointerEnter={() => {
-        if (entry.demo && !agent) loadDemoSource(entry.demo).catch(() => {});
+        if (entry.demo) loadDemoSource(entry.demo).catch(() => {});
       }}
     />
   );
@@ -90,7 +86,6 @@ export type PagesView = "grid" | "crate";
 const PromptGrid = ({ category, views }: { category?: string; views?: { view: PagesView; pick: (v: PagesView) => void } }) => {
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const view: PagesView = views ? views.view : "grid";
-  const agent = useAgentMode();
 
   // promptsInCategory, not a filter over the interleaved list: filtering an
   // alternating run closes the gaps and the themes clump again.
@@ -102,17 +97,16 @@ const PromptGrid = ({ category, views }: { category?: string; views?: { view: Pa
 
   /* COPY puts the demo's whole HTML file on the clipboard, like the detail
      view's COPY CODE. An entry with no single-file demo (code in its own repo)
-     has no HTML to copy, so it copies the prompt. Agent Mode copies a task. */
+     has no HTML to copy, so it copies the prompt. */
   const handleCopy = async (entry: PromptEntry) => {
     try {
-      if (agent) await copyText(agentHandoff(entry));
-      else if (entry.demo) await copyTextLater(loadDemoSource(entry.demo));
+      if (entry.demo) await copyTextLater(loadDemoSource(entry.demo));
       else await copyTextLater(loadBrief("page", entry.slug, entry.prompt));
     } catch {
       return;
     }
     setCopiedSlug(entry.slug);
-    track("copy_code", { template: entry.slug, from: "crate", copied: agent ? "agent_task" : entry.demo ? "code" : "prompt" });
+    track("copy_code", { template: entry.slug, from: "crate", copied: entry.demo ? "code" : "prompt" });
     setTimeout(() => setCopiedSlug((s) => (s === entry.slug ? null : s)), 2000);
   };
 
@@ -126,7 +120,7 @@ const PromptGrid = ({ category, views }: { category?: string; views?: { view: Pa
         {items.map((p, i) => (
           <Fragment key={p.slug}>
             {i === 4 && !category && filter === "all" && <SystemsBanner />}
-            <PageCard entry={p} agent={agent} />
+            <PageCard entry={p} />
           </Fragment>
         ))}
       </div>

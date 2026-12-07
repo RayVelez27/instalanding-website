@@ -85,6 +85,6 @@ export default async (request, context) => {
 
 export const config = {
   path: "/*",
-  // Bundled JS/CSS, images and the MCP endpoint never need the edge hop.
+  // Bundled JS/CSS, images and the retired MCP endpoint (a CDN 410) never need the edge hop.
   excludedPath: ["/assets/*", "/thumbs/*", "/previews/*", "/mcp", "/.netlify/*", "/ingest/*"],
 };

@@ -23,7 +23,7 @@
  * entry there is the only step needed to publish it — nothing here to update.
  *
  * In dev the same paths are served from memory, ahead of the SPA fallback, so
- * the MCP server can be pointed at localhost while you work.
+ * the CLI can be pointed at localhost while you work.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -249,8 +249,6 @@ const buildManifest = ({ prompts, categories }, base, siteName, root, layers) =>
     promptJson: `${base}p/<slug>.json`,
     index: `${base}llms.txt`,
     skill: `${base}SKILL.md`,
-    mcp: `${base}mcp`,
-    mcpInstall: `claude mcp add --transport http instalanding ${base}mcp`,
     cli: "npx -y instalanding search <words>",
     systems: `${base}systems.json`,
     motion: `${base}motion.json`,
@@ -316,7 +314,7 @@ const buildSystems = (layers, library, base, root) => {
       generated: new Date().toISOString(),
       count: entries.length,
       license: "MIT",
-      usage: { instruction: `${base}s/<slug>.txt`, mcpTools: ["search_systems", "get_system"] },
+      usage: { instruction: `${base}s/<slug>.txt` },
       systems: entries,
     },
     files,
@@ -369,7 +367,7 @@ const buildMotion = (layers, library, base) => {
       generated: new Date().toISOString(),
       count: entries.length,
       license: "MIT",
-      usage: { prompt: `${base}m/<slug>.txt`, mcpTools: ["get_motion"] },
+      usage: { prompt: `${base}m/<slug>.txt` },
       motion: entries,
     },
     files,
@@ -390,8 +388,6 @@ const buildLlmsTxt = (manifest, { prompts }) => {
     `- Manifest (all metadata, one fetch): ${manifest.url}prompts.json`,
     `- Any prompt (instruction + code): ${manifest.url}p/<slug>.txt`,
     `- Agent skill (how to use this library, step by step): ${manifest.url}SKILL.md`,
-    `- MCP server, hosted (Streamable HTTP, no install, no key): ${manifest.url}mcp`,
-    `  Claude Code: claude mcp add --transport http instalanding ${manifest.url}mcp`,
     `- CLI: npx -y instalanding search "dark technical ai" · inspect <slug> · get <slug> · add <slug>`,
     `- Design systems (tokens, components, agent instructions): ${manifest.url}systems.json`,
     `- Motion studies (choreography as data, one-shot prompts): ${manifest.url}motion.json`,

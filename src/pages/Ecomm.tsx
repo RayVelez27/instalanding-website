@@ -7,13 +7,11 @@ import SiteTopBar from "@/components/SiteTopBar";
 import RouteBanner from "@/components/RouteBanner";
 import LibraryCard from "@/components/LibraryCard";
 import PromptStage from "@/components/PromptStage";
-import { AgentPanel } from "@/components/AgentMode";
 import { ecomm, getEcommBySlug, type EcommEntry } from "@/data/ecomm";
 import type { PromptEntry } from "@/data/prompts";
-import { SITE_URL } from "@/lib/agentMode";
+import { SITE_URL } from "@/lib/site";
 import { copyText } from "@/lib/copyText";
 import { useCopyCode } from "@/lib/useCopyCode";
-import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
 import ModalDesc from "@/components/ModalDesc";
@@ -220,7 +218,6 @@ const Ecomm = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const open = getEcommBySlug(slug);
-  useAgentDark();
 
   useSeo({
     title: open ? open.title : "E-commerce Landing Pages",
@@ -244,7 +241,6 @@ const Ecomm = () => {
           title="E-COMM PAGES"
           description="Landing pages for stores and products. One HTML file each, ready for your agent to turn into a Shopify theme or a Hydrogen route."
         />
-        <AgentPanel />
 
         <div className="media-grid layer-grid">
           <div className="card-grid">

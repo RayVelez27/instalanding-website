@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 
 /**
- * The AGENTS hero's diagram: every agent (left) wired through the four ways in
+ * The AGENTS hero's diagram: every agent (left) wired through the ways in
  * (middle) to the one library (right). One way is lit at a time, cycling on its
  * own; pointing at a way lights it, and clicking it opens that way's tab below.
  * Signals run along the lit route (none under reduced motion).
  * Drawn in one SVG on a fixed grid, so the wires always meet their nodes.
  */
-export type WayName = "MCP" | "HTTP" | "SKILL.md" | "CLI";
+export type WayName = "HTTP" | "SKILL.md" | "CLI";
 
 const AGENTS = [
   { id: "claude", name: "Claude" },
@@ -19,9 +19,13 @@ const AGENTS = [
 const W = 640;
 const H = 408;
 const A = { x: 8, w: 138, h: 44, cy: (i: number) => 52 + i * 76 };
-const M = { x: 252, w: 142, h: 56, cy: (i: number) => 90 + i * 76 };
+const M = { x: 252, w: 142, h: 56, gap: 76 };
 const L = { x: 494, w: 138, y: 70, h: 268 };
 const FILES = ["SKILL.md", "prompts.json", "/p/<slug>.txt", "/demos/*.html"];
+
+/** The ways stack centred on the board, and land on the library centred too */
+const wayY = (i: number, n: number) => H / 2 + (i - (n - 1) / 2) * M.gap;
+const libY = (j: number, n: number) => L.y + L.h / 2 + (j - (n - 1) / 2) * 24;
 
 const curve = (x1: number, y1: number, x2: number, y2: number) => {
   const mx = (x1 + x2) / 2;
@@ -45,16 +49,16 @@ const AgentSwitchboard = ({ ways, onPick }: { ways: { name: WayName; note: strin
   }, [held, motion, ways.length]);
 
   return (
-    <svg className="ag-board" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Every agent reaches the library through the same four ways in">
+    <svg className="ag-board" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Every agent reaches the library through the same ways in">
       {/* wires: agents to every way, then every way to the library */}
       <g className="ag-wires" aria-hidden="true">
         {AGENTS.map((a, i) =>
           ways.map((_, j) => (
-            <path key={`${a.id}-${j}`} className={j === lit ? "is-lit" : undefined} d={curve(A.x + A.w, A.cy(i), M.x, M.cy(j))} />
+            <path key={`${a.id}-${j}`} className={j === lit ? "is-lit" : undefined} d={curve(A.x + A.w, A.cy(i), M.x, wayY(j, ways.length))} />
           )),
         )}
         {ways.map((_, j) => (
-          <path key={`out-${j}`} id={`ag-out-${j}`} className={j === lit ? "is-lit is-out" : "is-out"} d={curve(M.x + M.w, M.cy(j), L.x, L.y + L.h / 2 - 36 + j * 24)} />
+          <path key={`out-${j}`} id={`ag-out-${j}`} className={j === lit ? "is-lit is-out" : "is-out"} d={curve(M.x + M.w, wayY(j, ways.length), L.x, libY(j, ways.length))} />
         ))}
       </g>
 
@@ -63,11 +67,11 @@ const AgentSwitchboard = ({ ways, onPick }: { ways: { name: WayName; note: strin
         <g className="ag-sparks" aria-hidden="true" key={lit}>
           {AGENTS.map((a, i) => (
             <circle key={a.id} r="3.2">
-              <animateMotion dur="1.6s" begin={`${i * 0.22}s`} repeatCount="indefinite" path={curve(A.x + A.w, A.cy(i), M.x, M.cy(lit))} />
+              <animateMotion dur="1.6s" begin={`${i * 0.22}s`} repeatCount="indefinite" path={curve(A.x + A.w, A.cy(i), M.x, wayY(lit, ways.length))} />
             </circle>
           ))}
           <circle r="4" className="is-out">
-            <animateMotion dur="1.1s" begin="0.4s" repeatCount="indefinite" path={curve(M.x + M.w, M.cy(lit), L.x, L.y + L.h / 2 - 36 + lit * 24)} />
+            <animateMotion dur="1.1s" begin="0.4s" repeatCount="indefinite" path={curve(M.x + M.w, wayY(lit, ways.length), L.x, libY(lit, ways.length))} />
           </circle>
         </g>
       )}
@@ -86,7 +90,7 @@ const AgentSwitchboard = ({ ways, onPick }: { ways: { name: WayName; note: strin
         <g
           key={w.name}
           className={`ag-node ag-node--way${j === lit ? " is-lit" : ""}`}
-          transform={`translate(${M.x} ${M.cy(j) - M.h / 2})`}
+          transform={`translate(${M.x} ${wayY(j, ways.length) - M.h / 2})`}
           role="button"
           tabIndex={0}
           aria-label={`${w.name}: ${w.note}. Show how to connect`}

@@ -7,14 +7,12 @@ import SiteTopBar from "@/components/SiteTopBar";
 import RouteBanner from "@/components/RouteBanner";
 import LibraryCard from "@/components/LibraryCard";
 import ItemSheet from "@/components/ItemSheet";
-import { AgentPanel } from "@/components/AgentMode";
 import { iconSets, getIconSetBySlug, type IconEntry, type IconSetEntry } from "@/data/icons";
 import { loadDemoSource } from "@/lib/demoSource";
 import { copyText } from "@/lib/copyText";
 import { isRecent, shortDate } from "@/lib/sheetDates";
 import { useIsCompact } from "@/hooks/useIsCompact";
 import { useOverlayNav } from "@/hooks/useOverlayNav";
-import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
 import ModalDesc from "@/components/ModalDesc";
@@ -238,7 +236,6 @@ const Icons = ({ overlay }: { overlay?: boolean }) => {
   const { close, go } = useOverlayNav(overlay, "/icons");
   const open = getIconSetBySlug(slug);
   const compact = useIsCompact();
-  useAgentDark();
 
   useSeo({
     title: open ? open.title : "Icons",
@@ -271,7 +268,6 @@ const Icons = ({ overlay }: { overlay?: boolean }) => {
           title="ICONS"
           description="Animated icon sets. Copy one icon or the whole set: every icon is its own HTML file, no libraries."
         />
-        <AgentPanel />
         <div className="media-grid layer-grid">
           <div className="card-grid">
             {ordered().map((s) => (

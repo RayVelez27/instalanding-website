@@ -21,7 +21,7 @@ import { useIsCompact } from "@/hooks/useIsCompact";
 import { track } from "@/lib/track";
 import { briefChars, loadBrief, useBrief } from "@/lib/briefs";
 import { codePrompt, codePromptIntro } from "@/lib/codePrompt";
-import { SITE_URL } from "@/lib/agentMode";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * The standalone /prompt/:slug page: what a shared link, a refresh, a new tab
@@ -73,7 +73,7 @@ const PromptDetail = () => {
   const file = entry.demo?.split("/").pop() ?? "index.html";
 
   // The prompt is the code: a short instruction, then the whole HTML file, the
-  // same text /p/<slug>.txt and MCP get_prompt give an agent. An entry with no
+  // same text /p/<slug>.txt gives an agent. An entry with no
   // single-file demo has no code, so it keeps its written brief.
   const promptLen = entry.demo && code ? codePrompt(entry, code, SITE_URL).length : briefChars(entry);
   const handleCopyPrompt = async () => {

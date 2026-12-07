@@ -151,9 +151,9 @@ export const seoPages: SeoPage[] = [
       {
         h: "Instant, with an AI agent",
         p: [
-          "If you work with an agent such as Claude Code, Cursor or Codex, it can do the whole job: find a page, fetch its code or prompt, and adapt it to your product. Connect it to the library's hosted MCP server with one command, or point it at {site}llms.txt.",
+          "If you work with an agent such as Claude Code, Cursor or Codex, it can do the whole job: find a page, fetch its code or prompt, and adapt it to your product. Point it at the library's skill and it knows the whole loop.",
         ],
-        code: "claude mcp add --transport http instalanding {site}mcp",
+        code: "Read {site}SKILL.md and follow its loop to build my landing page.",
       },
     ],
     pick: { match: "\\b(light|launch|saas|startup|product)\\b", sort: "newest", limit: 9 },
@@ -350,9 +350,9 @@ export const seoPages: SeoPage[] = [
       {
         h: "Built for agents as well as people",
         p: [
-          "The library is also published in forms an AI agent can use directly: a JSON manifest at {site}prompts.json, each prompt as plain text at {site}p/<slug>.txt, an index at {site}llms.txt and a hosted MCP server. An agent can search the library, pick a page for your product and adapt it without you copying anything.",
+          "The library is also published in forms an AI agent can use directly: a JSON manifest at {site}prompts.json, each prompt as plain text at {site}p/<slug>.txt, an index at {site}llms.txt and a step-by-step skill at {site}SKILL.md. An agent can search the library, pick a page for your product and adapt it without you copying anything.",
         ],
-        code: "claude mcp add --transport http instalanding {site}mcp",
+        code: "Read {site}SKILL.md and follow its loop to build my landing page.",
       },
     ],
     pick: { match: "\\b(ai|agent|agents|agentic|llm|llms|model|models|copilot|inference)\\b", sort: "newest", limit: 12 },
@@ -360,7 +360,7 @@ export const seoPages: SeoPage[] = [
     faq: [
       {
         q: "Can my coding agent use these directly?",
-        a: "Yes. Add the MCP server with one command and your agent can search the library, read a prompt or fetch a page's code. Agents without MCP can read {site}llms.txt.",
+        a: "Yes. Tell your agent to read {site}SKILL.md and it can search the library, read a prompt or fetch a page's code. Everything is a plain file at a stable URL, with an index at {site}llms.txt.",
       },
       {
         q: "What stack do they use?",

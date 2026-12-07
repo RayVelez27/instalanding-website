@@ -8,7 +8,6 @@ import SignupField from "@/components/SignupField";
 import { GithubIconLink } from "@/components/GithubButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import LibrarySearch from "@/components/LibrarySearch";
-import { AgentModeToggle } from "@/components/AgentMode";
 import {
   AVATAR_ITEMS, EVERYTHING, GAME_ITEMS, ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS,
 } from "@/lib/libraryItems";
@@ -314,9 +313,6 @@ const Sidebar = () => {
           </ul>
           <div className="mobile-overlay-bottom">
             <div className="mmenu-foot">
-              <div className="mobile-overlay-agent">
-                <AgentModeToggle />
-              </div>
               <Socials size={18} className="sidebar-socials sidebar-socials--overlay" />
             </div>
             <SignupField variant="overlay" />

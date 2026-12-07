@@ -7,13 +7,11 @@ import SiteTopBar from "@/components/SiteTopBar";
 import RouteBanner from "@/components/RouteBanner";
 import LibraryCard from "@/components/LibraryCard";
 import DemoCode from "@/components/DemoCode";
-import { AgentPanel } from "@/components/AgentMode";
 import { videos, getVideoBySlug, type VideoEntry } from "@/data/videos";
 import { asPage, fileSize as size, readableSource as readable } from "@/lib/bigDemo";
 import { loadDemoSource } from "@/lib/demoSource";
 import { useCopyCode } from "@/lib/useCopyCode";
 import { useOverlayNav } from "@/hooks/useOverlayNav";
-import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
 import { useIsCompact } from "@/hooks/useIsCompact";
@@ -382,7 +380,6 @@ const Videos = ({ overlay }: { overlay?: boolean }) => {
   // A chip needs two items behind it
   const tags = useMemo(() => rankTags(videos.map(tagsOf), 2), []);
   const shown = filter === "all" ? ordered() : ordered().filter((e) => tagsOf(e).includes(filter));
-  useAgentDark();
 
   useSeo({
     title: open ? open.title : "Videos",
@@ -423,7 +420,6 @@ const Videos = ({ overlay }: { overlay?: boolean }) => {
           title="VIDEOS"
           description="Short videos rendered live in your browser. One HTML file each, with the models, light and sound inside."
         />
-        <AgentPanel />
 
         <div className="media-grid layer-grid">
           <FilterRow tags={tags} total={videos.length} active={filter} onPick={setFilter} label="Filter videos" />

@@ -11,12 +11,10 @@ import LibraryCard from "@/components/LibraryCard";
 import { rankTags, systemTagsOf } from "@/lib/feedTags";
 import MotionLab from "@/components/MotionLab";
 import { EASES, easeRange } from "@/lib/eases";
-import { AgentPanel } from "@/components/AgentMode";
 import { getMotionBySlug, motions, type MotionEntry } from "@/data/motion";
 import { shuffle } from "@/data/prompts";
 import { copyText } from "@/lib/copyText";
 import { useOverlayNav } from "@/hooks/useOverlayNav";
-import { useAgentDark } from "@/hooks/useAgentDark";
 import { useSeo } from "@/hooks/useSeo";
 import { track } from "@/lib/track";
 import { useIsCompact } from "@/hooks/useIsCompact";
@@ -514,7 +512,6 @@ const Motion = ({ overlay }: { overlay?: boolean }) => {
   const compact = useIsCompact();
   const open = getMotionBySlug(slug);
   const fromList = Boolean((location.state as { fromList?: boolean } | null)?.fromList);
-  useAgentDark();
   const [view] = useViewPref("il-motion-view", "deck");
   const [filter, setFilter] = useState("all");
   const tags = useMemo(() => rankTags(motions.map(systemTagsOf)), []);
@@ -558,7 +555,6 @@ const Motion = ({ overlay }: { overlay?: boolean }) => {
             description="One movement per study, running live. Slow it down, step through it, see the timeline, eases and inputs behind it."
           />
         )}
-        <AgentPanel />
 
         <div className={`media-grid layer-grid${view === "grid" ? "" : " media-grid--view"}`}>
           {view === "grid" ? (

@@ -1,0 +1,10 @@
+INSTALANDING.AI no longer runs an MCP server.
+
+Everything it served is still here as plain files, for any agent that can fetch a URL:
+
+  https://instalanding.ai/SKILL.md     how to use the library, step by step (start here)
+  https://instalanding.ai/llms.txt     an index of every page, system and motion study
+  https://instalanding.ai/prompts.json the manifest
+  https://instalanding.ai/p/<slug>.txt one page's prompt: an instruction, then its whole HTML file
+
+Remove the "instalanding" MCP server from your client's config.

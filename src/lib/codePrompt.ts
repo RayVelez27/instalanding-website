@@ -8,7 +8,7 @@
  * how to check the result, and the file says everything else.
  *
  * Shared by the site (COPY PROMPT) and the build (plugins/library-endpoints.mjs,
- * which serves it as /p/<slug>.txt and through MCP get_prompt), so people and
+ * which serves it as /p/<slug>.txt), so people and
  * agents always get the same text. Import-free on purpose: the plugin evaluates
  * this file directly, the way it reads src/data/prompts.ts.
  */

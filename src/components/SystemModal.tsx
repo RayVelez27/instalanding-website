@@ -3,7 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Bot, Check, Copy, Download, ExternalLink, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import SystemBoard from "@/components/SystemBoard";
 import { copyText } from "@/lib/copyText";
-import { SITE_URL } from "@/lib/agentMode";
+import { SITE_URL } from "@/lib/site";
 import { customizedTokens, shade, useSpecimen } from "@/lib/systemSpecimen";
 import { systemAgentInstruction } from "@/lib/systemAgent";
 import { getPromptBySlug, type PromptEntry } from "@/data/prompts";

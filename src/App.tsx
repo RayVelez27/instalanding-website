@@ -27,7 +27,7 @@ const Products = lazy(() => import("./pages/Products"));
 const Games = lazy(() => import("./pages/Games"));
 const Avatars = lazy(() => import("./pages/Avatars"));
 const Icons = lazy(() => import("./pages/Icons"));
-import { useThemeClasses } from "./hooks/useAgentDark";
+import { useThemeClasses } from "./hooks/useThemeClasses";
 const World = lazy(() => import("./pages/World"));
 const Login = lazy(() => import("./pages/Login"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));

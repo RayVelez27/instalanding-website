@@ -12,7 +12,7 @@ import { useCopyCode } from "@/lib/useCopyCode";
 import { copyText } from "@/lib/copyText";
 import { loadDemoSource } from "@/lib/demoSource";
 import { codePrompt, codePromptIntro } from "@/lib/codePrompt";
-import { SITE_URL } from "@/lib/agentMode";
+import { SITE_URL } from "@/lib/site";
 import { mobileThumbFor } from "@/data/mobileThumbs";
 import { getRelatedPrompts, visiblePrompts, type PromptEntry } from "@/data/prompts";
 import { getSystemForTemplate } from "@/data/systems";

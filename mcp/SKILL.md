@@ -5,7 +5,7 @@ description: Use when building or restyling a landing page, hero, marketing site
 
 # INSTALANDING.AI
 
-**Browsing, with no shell and no MCP? Three fetches:**
+**Browsing, with no shell? Three fetches:**
 
 1. `https://instalanding.ai/llms.txt` — every page in one line each: what it is, what it suits.
    Or `https://instalanding.ai/prompts.json` to filter by style, sections and stack.
@@ -49,14 +49,7 @@ instalanding add <slug> ./public                            # writes the code to
 
 Every command takes `--json`. `get` prints the prompt and nothing else, so it pipes.
 
-With the MCP server — hosted at `https://instalanding.ai/mcp`, nothing to install
-(`claude mcp add --transport http instalanding https://instalanding.ai/mcp`), or locally with
-`npx -y instalanding mcp`: `search_prompts`, `inspect_prompt`, `get_prompt` (instruction + code),
-`get_demo_source` (the code alone), `list_categories`, plus `search_systems` / `get_system` for
-design systems and `get_motion` for motion studies. A page's `get_prompt` names its design system
-and the motion that pairs with it.
-
-Over plain HTTP, when neither is installed — every endpoint is static and CORS-open:
+Over plain HTTP, when the CLI isn't installed — every endpoint is static and CORS-open:
 
 | fetch | returns |
 | --- | --- |
