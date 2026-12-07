@@ -15,7 +15,7 @@ import { VERSION, createServer } from "../../mcp/src/server.js";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, GET, DELETE, OPTIONS",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID",
   "Access-Control-Expose-Headers": "Mcp-Session-Id, Mcp-Protocol-Version",
 };
@@ -98,6 +98,16 @@ export default async (request, context) => {
 
   if (request.method === "GET" && !(request.headers.get("accept") ?? "").includes("text/event-stream")) {
     return new Response(ABOUT, { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
+  }
+
+  // The server is stateless and answers every call as JSON: it offers no
+  // server-to-client stream and no sessions. A GET for that stream (or a
+  // DELETE) gets 405, which the MCP spec defines for exactly this, so clients
+  // stop asking. Answering it with an empty event stream made every connected
+  // client reconnect about once a second, around the clock (Netlify, Dec 2026:
+  // 99.8% of all invocations).
+  if (request.method !== "POST") {
+    return new Response(null, { status: 405, headers: { ...CORS, Allow: "POST, OPTIONS" } });
   }
 
   // Read a copy of the call for the event; the transport still gets the original body.
