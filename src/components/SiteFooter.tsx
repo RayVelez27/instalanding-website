@@ -12,7 +12,7 @@ const LINKS: { label: string; to?: string; href?: string }[] = [
   { label: "Pages", to: "/pages" },
   { label: "Systems", to: "/systems" },
   { label: "About", to: "/about" },
-  { label: "Sponsor", to: "/sponsor" },
+  { label: "Pro", to: "/pro" },
   { label: "Contact", to: "/contact" },
   { label: "GitHub", href: `https://github.com/${GITHUB_REPO}` },
   { label: "X", href: "https://x.com/pascowebdesigns" },

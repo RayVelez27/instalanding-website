@@ -16,6 +16,7 @@ const Agents = lazy(() => import("./pages/Agents"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Contribute = lazy(() => import("./pages/Contribute"));
 const Sponsor = lazy(() => import("./pages/Sponsor"));
+const Pro = lazy(() => import("./pages/Pro"));
 const BuilderPage = lazy(() => import("./pages/BuilderPage"));
 import { builders } from "@/data/builders";
 const ComingSoon = lazy(() => import("./pages/ComingSoon"));
@@ -120,7 +121,9 @@ const AppRoutes = () => {
         />
         <Route path="/agents" element={<Agents />} />
         <Route path="/contribute" element={<Contribute />} />
-        {/* SPONSOR in the navbar. */}
+        {/* PRO took SPONSOR's place in the menu (Dec 2026): the editor, explained, with the waitlist */}
+        <Route path="/pro" element={<Pro />} />
+        {/* SPONSOR is out of the menu, not removed: /sponsor still resolves for links already shared */}
         <Route path="/sponsor" element={<Sponsor />} />
         {/* HIRE moved into CONTACT; old links keep their ?template / ?tier */}
         <Route path="/hire" element={<HireRedirect />} />

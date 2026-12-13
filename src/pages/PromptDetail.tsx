@@ -6,6 +6,7 @@ import PromptThumb from "@/components/PromptThumb";
 import PromptStage from "@/components/PromptStage";
 import TemplateFeedback from "@/components/TemplateFeedback";
 import HireLine from "@/components/HireLine";
+import ProDoor from "@/components/ProDoor";
 import Lineage from "@/components/Lineage";
 import { loadDemoSource } from "@/lib/demoSource";
 import { copyText } from "@/lib/copyText";
@@ -168,6 +169,7 @@ const PromptDetail = () => {
               <MessageSquare size={12} aria-hidden="true" />
               <span className="pmodal-label">FEEDBACK</span>
             </button>
+            {entry.demo && !entry.youtube && <ProDoor slug={entry.slug} title={entry.title} thumb={entry.thumbnail} from="page" />}
           </div>
 
           {!entry.youtube && <HireLine slug={entry.slug} from="page" />}

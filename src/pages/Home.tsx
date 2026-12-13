@@ -8,18 +8,25 @@ import HomeFeature from "@/components/HomeFeature";
 import HomeRow from "@/components/HomeRow";
 import HomeAgents from "@/components/HomeAgents";
 import SiteFooter from "@/components/SiteFooter";
+import ProDoor from "@/components/ProDoor";
+import { ProPopupHome } from "@/components/ProPopup";
 import { useSeo } from "@/hooks/useSeo";
 
 /**
  * HOME: the front door, curated rather than complete. The hero ("Give your
  * agent a design."): describe a page and the best match shows beside it, live,
- * ready to copy for an agent or download (HomeHero); "Most Popular", one big
+ * ready to copy for an agent or download (HomeHero); a quiet sponsor-style
+ * strip for InstaLanding PRO (the fake-door test, ProDoor; a bigger PRO call
+ * to action opens the end panel, after the agents band); "Most Popular", one big
  * pick and two beside it; then one row per layer (pages, systems, motion,
  * products, videos, games, icons), four big cards in view that slide
  * sideways, dealt at random per visit; the "Built for agents" band; and the
  * wordmark. Phones get the same story stacked, and the rows become swipe rows
  * with the next card peeking in.
  */
+
+/* The PRO strip's little picture: one landing page, chosen once */
+const PRO_THUMB = (PAGE_ITEMS.find((p) => p.key === "p:ghost-agent-landing-page") ?? PAGE_ITEMS[0])?.image;
 
 /* ── copying, with one shared toast ── */
 const useToast = () => {
@@ -75,6 +82,8 @@ const Home = () => {
         <SiteTopBar />
 
         <HomeHero />
+
+        <ProDoor slug="home" title="any InstaLanding page" thumb={PRO_THUMB} from="home" look="strip" />
 
         <HomeFeature />
         <HomeRow
@@ -145,12 +154,30 @@ const Home = () => {
 
         {/* The end of the page: a white panel tucked under the band, the wordmark and the footer row */}
         <div className="hx-end">
+          <section className="hx-pro" aria-labelledby="hx-pro-t">
+            <div className="hx-pro-l">
+              <p className="hx-pro-k">
+                INSTALANDING PRO <b className="prodoor-badge">SOON</b>
+              </p>
+              <h2 id="hx-pro-t">Change it before you hand it off.</h2>
+              <p className="hx-pro-copy">Pick a palette, a type pairing and section variants, rewrite any line, or ask your own AI. You still get one HTML file and its prompt, made yours.</p>
+            </div>
+            <div className="hx-pro-r">
+              <ol className="hx-pro-steps">
+                <li><span>01</span> Open any page</li>
+                <li><span>02</span> Change anything</li>
+                <li><span>03</span> Export index.html + prompt.md</li>
+              </ol>
+              <ProDoor slug="home" title="any InstaLanding page" thumb={PRO_THUMB} from="home-cta" look="cta" />
+            </div>
+          </section>
           <p className="hx-wordmark" aria-hidden="true">
             1NSTALANDING.AI
           </p>
           <SiteFooter />
         </div>
       </main>
+      <ProPopupHome />
       <div
         className={`home-toast${msg ? " is-on" : ""}`}
         role="status"

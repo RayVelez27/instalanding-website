@@ -6,6 +6,7 @@ import { isRecent, shortDate } from "@/lib/sheetDates";
 import PromptThumb from "@/components/PromptThumb";
 import TemplateFeedback from "@/components/TemplateFeedback";
 import HireLine from "@/components/HireLine";
+import ProDoor from "@/components/ProDoor";
 import Lineage from "@/components/Lineage";
 import DemoCode from "@/components/DemoCode";
 import { useCopyCode } from "@/lib/useCopyCode";
@@ -232,6 +233,7 @@ const PageSheet = ({ entry, onClose, onGo }: { entry: PromptEntry; onClose: () =
       onClose={onClose}
     >
       <div className="isheet-rows">
+        {entry.demo && !entry.youtube && <ProDoor slug={entry.slug} title={entry.title} thumb={entry.thumbnail} from="sheet" look="row" />}
         {!entry.youtube && <SheetRow label="One-shot prompt" value={`~${tokens >= 1000 ? `${Math.round(tokens / 1000)}k` : tokens} tokens`} onClick={() => setSub("prompt")} />}
         {entry.demo && <SheetRow label="View the code" value={file} onClick={() => setSub("code")} />}
         {system && <SheetRow label="Design system" value={system.name} onClick={() => navigate(`/systems/${system.slug}`)} />}

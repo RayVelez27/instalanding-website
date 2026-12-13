@@ -4,6 +4,7 @@ import SiteTopBar from "@/components/SiteTopBar";
 import RouteBanner from "@/components/RouteBanner";
 import { useSeo } from "@/hooks/useSeo";
 import { useViewPref } from "@/hooks/useViewPref";
+import { ProPopupPages } from "@/components/ProPopup";
 
 const Index = () => {
   const [view, pickView] = useViewPref("il-pages-view", "crate");
@@ -28,6 +29,7 @@ const Index = () => {
       )}
       <PromptGrid views={{ view, pick: pickView }} />
     </main>
+    <ProPopupPages />
   </div>
   );
 };

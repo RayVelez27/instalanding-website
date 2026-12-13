@@ -447,7 +447,7 @@ const buildSitemap = (library, builders, base, seoPages = [], layers = { systems
       ...sec.items.map((i) => ({ loc: i.pageUrl, priority: "0.8", lastmod: day(i.added) })),
     ]),
     { loc: `${base}contribute`, priority: "0.5" },
-    { loc: `${base}sponsor`, priority: "0.4" },
+    { loc: `${base}pro`, priority: "0.6" },
     { loc: `${base}contact`, priority: "0.6" },
     ...builders.map((b) => ({ loc: `${base}${b.path.replace(/^\//, "")}`, priority: "0.9" })),
     ...seoSitemapUrls(seoPages, base),

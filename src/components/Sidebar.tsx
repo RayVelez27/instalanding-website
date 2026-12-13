@@ -45,7 +45,9 @@ const NAV_LINKS: { to: string; label: string; soon?: boolean; isNew?: boolean }[
   // the sitemap. Restore this line to bring it back.
   // { to: "/contribute", label: "CONTRIBUTE" },
   // HIRE lives inside CONTACT now (/hire redirects there); CONTACT stays last.
-  { to: "/sponsor", label: "SPONSOR" },
+  // PRO took SPONSOR's place. /sponsor still resolves; restore this line to bring it back.
+  // { to: "/sponsor", label: "SPONSOR" },
+  { to: "/pro", label: "PRO", soon: true },
   { to: "/contact", label: "CONTACT" },
   // AGENTS is hidden, not removed: /agents still resolves and is in the
   // sitemap, and the agent endpoints point at it. Restore to bring it back.
