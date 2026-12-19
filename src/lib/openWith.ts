@@ -27,6 +27,7 @@ export function itemSource(kind: SheetKind, slug: string): string {
     case "video": return `${SITE}/video-demos/${slug}.html`;
     case "icons": return `${SITE}/icon-sets/${slug}/index.html`;
     case "avatar": return `${SITE}/avatar-demos/${slug}.html`;
+    case "component": return `${SITE}/component-demos/${slug}.html`;
   }
 }
 
@@ -50,6 +51,8 @@ export function agentPrompt(kind: SheetKind, slug: string, title: string): strin
       return `Here is an animated icon set from InstaLanding.ai, "${title}", in one HTML file: ${src}. Read it, then give me these icons in my project's stack and colours.`;
     case "avatar":
       return `Here is an animated character from InstaLanding.ai, "${title}", in one HTML file: ${src}. Read it, then add it to my project: keep its states and API, and fit it to my layout.`;
+    case "component":
+      return `Here is a UI component from InstaLanding.ai, "${title}", in one HTML file: ${src}. Read it, then add it to my project in my stack: keep its look and motion exactly, and swap in my content.`;
   }
 }
 

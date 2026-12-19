@@ -5727,6 +5727,8 @@ html.agent-dark .home-card--ecomm .home-card-kind i { background: #e8e6e3; }
    The dialog runs the product live in a frame that fills the stage; the side
    panel lists its controls. */
 .route-banner--products { --au1: 217, 119, 87; --au2: 212, 162, 127; --au3: 120, 140, 110; }
+.route-banner--components { --au1: 99, 102, 241; --au2: 236, 72, 153; --au3: 45, 212, 191; }
+.components-empty { margin: 8px 0 24px; padding: 28px 0; font: 12px/1.6 'IBM Plex Mono', monospace; color: #888; }
 .route-banner--games { --au1: 249, 229, 105; --au2: 60, 240, 115; --au3: 173, 243, 251; }
 .route-banner--icons { --au1: 150, 90, 240; --au2: 60, 200, 230; --au3: 240, 90, 170; }
 .route-banner--avatars { --au1: 255, 140, 66; --au2: 255, 111, 134; --au3: 120, 70, 170; }
@@ -5743,6 +5745,7 @@ html.agent-dark .home-card--ecomm .home-card-kind i { background: #e8e6e3; }
 .avatar-palette code { font: 10px 'IBM Plex Mono', monospace; color: #666; }
 html.agent-dark .avatar-palette code { color: #bcbbb9; }
 .home-card--product .home-card-kind i { background: #d97757; }
+.home-card--component .home-card-kind i { background: #6366f1; }
 .product-stage { position: relative; min-height: 0; overflow: hidden; background: #e9e6df; border: 1px solid #000; }
 .product-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #e9e6df; }
 /* PRODUCTS dialog: the product takes the full width (laid out at 1440px and scaled to fit, see ProductFrame);

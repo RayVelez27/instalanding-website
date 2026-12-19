@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import SiteTopBar from "@/components/SiteTopBar";
-import { GAME_ITEMS, ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS } from "@/lib/libraryItems";
+import { COMPONENT_ITEMS, GAME_ITEMS, ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS } from "@/lib/libraryItems";
 import HomeHero from "@/components/HomeHero";
 import HomeFeature from "@/components/HomeFeature";
 import HomeRow from "@/components/HomeRow";
@@ -19,7 +19,7 @@ import { useSeo } from "@/hooks/useSeo";
  * strip for InstaLanding PRO (the fake-door test, ProDoor; a bigger PRO call
  * to action opens the end panel, after the agents band); "Most Popular", one big
  * pick and two beside it; then one row per layer (pages, systems, motion,
- * products, videos, games, icons), four big cards in view that slide
+ * components, products, videos, games, icons), four big cards in view that slide
  * sideways, dealt at random per visit; the "Built for agents" band; and the
  * wordmark. Phones get the same story stacked, and the rows become swipe rows
  * with the next card peeking in.
@@ -111,6 +111,15 @@ const Home = () => {
           all="/motion"
           pool={MOTION_ITEMS}
           noun="motion studies"
+          onCopied={say}
+        />
+        <HomeRow
+          id="components"
+          title="Components"
+          sub="Single UI components, one file each. Drop one into any page."
+          all="/components"
+          pool={COMPONENT_ITEMS}
+          noun="components"
           onCopied={say}
         />
         <HomeRow

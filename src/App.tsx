@@ -26,6 +26,7 @@ const Ecomm = lazy(() => import("./pages/Ecomm"));
 const Videos = lazy(() => import("./pages/Videos"));
 const Products = lazy(() => import("./pages/Products"));
 const Games = lazy(() => import("./pages/Games"));
+const Components = lazy(() => import("./pages/Components"));
 const Avatars = lazy(() => import("./pages/Avatars"));
 const Icons = lazy(() => import("./pages/Icons"));
 import { useThemeClasses } from "./hooks/useThemeClasses";
@@ -101,6 +102,9 @@ const AppRoutes = () => {
         {/* MOVIES was renamed VIDEOS; old links land on the new URLs (public/_redirects 301s them on Netlify) */}
         <Route path="/movies" element={<Navigate to="/videos" replace />} />
         <Route path="/movies/:slug" element={<MoviesRedirect />} />
+        {/* COMPONENTS: single UI components, one HTML file each */}
+        <Route path="/components" element={<Components />} />
+        <Route path="/components/:slug" element={<Components />} />
         {/* GAMES: playable browser games, one HTML file each */}
         <Route path="/games" element={<Games />} />
         <Route path="/games/:slug" element={<Games />} />
@@ -155,6 +159,7 @@ const AppRoutes = () => {
             <Route path="/videos/:slug" element={<Videos overlay />} />
             <Route path="/products/:slug" element={<Products overlay />} />
             <Route path="/games/:slug" element={<Games overlay />} />
+            <Route path="/components/:slug" element={<Components overlay />} />
             <Route path="/icons/:slug" element={<Icons overlay />} />
             <Route path="/avatars/:slug" element={<Avatars overlay />} />
           </Routes>

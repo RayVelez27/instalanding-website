@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import BrandLogo from "@/components/BrandLogo";
 import { Link, useLocation } from "react-router-dom";
 import { builders } from "@/data/builders";
-import { Box, Clapperboard, Gamepad2, Layers, LayoutGrid, Menu, Search, Shapes, Smile, Sparkles, X, type LucideIcon } from "lucide-react";
+import { Box, Clapperboard, Component, Gamepad2, Layers, LayoutGrid, Menu, Search, Shapes, Smile, Sparkles, X, type LucideIcon } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import SignupField from "@/components/SignupField";
 import { GithubIconLink } from "@/components/GithubButton";
@@ -12,6 +12,7 @@ import {
   AVATAR_ITEMS, EVERYTHING, GAME_ITEMS, ICON_ITEMS, MOTION_ITEMS, PAGE_ITEMS, PRODUCT_ITEMS, SYSTEM_ITEMS, VIDEO_ITEMS,
 } from "@/lib/libraryItems";
 import { track } from "@/lib/track";
+import { components } from "@/data/components";
 
 /**
  * The menu is no longer one entry per category. PAGES is the whole library
@@ -25,9 +26,10 @@ const NAV_LINKS: { to: string; label: string; soon?: boolean; isNew?: boolean }[
   { to: "/pages", label: "PAGES" },
   { to: "/systems", label: "SYSTEMS" },
   { to: "/motion", label: "MOTION" },
+  // COMPONENTS is the only tab with the NEW badge
+  { to: "/components", label: "COMPONENTS", isNew: true },
   { to: "/videos", label: "VIDEOS" },
-  // GAMES is the only tab with the NEW badge
-  { to: "/games", label: "GAMES", isNew: true },
+  { to: "/games", label: "GAMES" },
   { to: "/products", label: "PRODUCTS" },
   { to: "/icons", label: "ICONS" },
   // AVATARS is hidden, not removed: /avatars and /avatars/:slug still resolve. Restore this line to bring it back.
@@ -82,6 +84,7 @@ const TILES: Record<string, { tone: string; Icon: LucideIcon; count: number }> =
   "/pages": { tone: "pages", Icon: LayoutGrid, count: PAGE_ITEMS.length },
   "/systems": { tone: "systems", Icon: Layers, count: SYSTEM_ITEMS.length },
   "/motion": { tone: "motion", Icon: Sparkles, count: MOTION_ITEMS.length },
+  "/components": { tone: "components", Icon: Component, count: components.length },
   "/videos": { tone: "videos", Icon: Clapperboard, count: VIDEO_ITEMS.length },
   "/games": { tone: "games", Icon: Gamepad2, count: GAME_ITEMS.length },
   "/products": { tone: "products", Icon: Box, count: PRODUCT_ITEMS.length },
@@ -159,6 +162,7 @@ const Sidebar = () => {
     if (to === "/systems") return location.pathname === to || location.pathname.startsWith("/systems/");
     if (to === "/motion") return location.pathname === to || location.pathname.startsWith("/motion/");
     if (to === "/products") return location.pathname === to || location.pathname.startsWith("/products/");
+    if (to === "/components") return location.pathname === to || location.pathname.startsWith("/components/");
     if (to === "/games") return location.pathname === to || location.pathname.startsWith("/games/");
     if (to === "/videos") return location.pathname === to || location.pathname.startsWith("/videos/");
     if (to === "/icons") return location.pathname === to || location.pathname.startsWith("/icons/");

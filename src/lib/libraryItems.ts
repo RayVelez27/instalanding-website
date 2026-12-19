@@ -7,6 +7,7 @@ import { products, type ProductEntry } from "@/data/products";
 import { iconSets, type IconSetEntry } from "@/data/icons";
 import { avatars, type AvatarEntry } from "@/data/avatars";
 import { games, type GameEntry } from "@/data/games";
+import { components, type ComponentEntry } from "@/data/components";
 
 /**
  * The library as one list of cards: every page, motion study, design
@@ -15,7 +16,7 @@ import { games, type GameEntry } from "@/data/games";
  * grids and the top-bar search both read it. The data is static, so it is laid
  * out once per load, newest first.
  */
-export type Kind = "page" | "motion" | "system" | "ecomm" | "video" | "product" | "game" | "icons" | "avatar";
+export type Kind = "page" | "motion" | "system" | "ecomm" | "video" | "product" | "game" | "icons" | "avatar" | "component";
 export interface Item {
   kind: Kind;
   key: string;
@@ -143,6 +144,19 @@ const gameItem = (g: GameEntry): Item => ({
   looks: g.tags,
 });
 
+const componentItem = (c: ComponentEntry): Item => ({
+  kind: "component",
+  key: `c:${c.slug}`,
+  title: c.title,
+  sub: `${c.kind.toLowerCase()} · ${c.tags.filter((t) => t !== "component" && !c.kind.toLowerCase().includes(t)).slice(0, 2).join(" · ")}`,
+  image: c.thumbnail,
+  to: `/components/${c.slug}`,
+  words: [c.title, c.description, c.kind, c.tech, "component components ui widget", ...c.tags].join(" ").toLowerCase(),
+  code: c.demo,
+  theme: c.tags.includes("dark") ? "dark" : "light",
+  looks: c.tags,
+});
+
 const iconItem = (s: IconSetEntry): Item => ({
   kind: "icons",
   key: `i:${s.slug}`,
@@ -179,6 +193,7 @@ export const LABEL: Record<Kind, string> = {
   game: "GAME",
   icons: "ICONS",
   avatar: "AVATAR",
+  component: "COMPONENT",
 };
 
 /* The data is static, so it is laid out once per load. Newest first. */
@@ -193,6 +208,7 @@ export const VIDEO_ITEMS = newest(videos).map(videoItem);
 export const PRODUCT_ITEMS = newest(products).map(productItem);
 export const ICON_ITEMS = newest(iconSets).map(iconItem);
 export const GAME_ITEMS = newest(games).map(gameItem);
+export const COMPONENT_ITEMS = newest(components).map(componentItem);
 export const AVATAR_ITEMS = newest(avatars).map(avatarItem);
 export const EVERYTHING = [...PAGE_ITEMS, ...MOTION_ITEMS, ...SYSTEM_ITEMS, ...VIDEO_ITEMS, ...GAME_ITEMS, ...ICON_ITEMS, ...AVATAR_ITEMS, ...PRODUCT_ITEMS, ...ECOMM_ITEMS];
 
