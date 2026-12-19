@@ -57,6 +57,11 @@ const HEROES = {
   nimbus: ["hero@1200", "orbit@1100", "process@1100", "pricing@1100"],
   ostler: ["hero@1200", "covers@1100", "pricing@1100", "contact@1100"],
   hyperlink: ["ad", "desktop@1100", "music", "chat"],
+  quillo: ["hero@1200", "polaroids@1400", "blob@1100", "panel@1100"],
+  bryo: ["hero@1200", "pod@1100", "field@1100", "usecases@1100"],
+  nova: ["hero@1200", "cards@1100", "scanner@1200", "cta@1100"],
+  refract: ["hero@1200", "lens@1100", "console@1200", "pricing@1100"],
+  plinth: ["hero@1200", "layers@1100", "onboarding@1200", "pricing@1100"],
 };
 // Extra settle time before a poster is captured, for systems whose components animate in.
 // Mistfold's hero stats count up over about two seconds; Mnemo's hero lines rise in over about 2.5s.
@@ -64,7 +69,7 @@ const HEROES = {
 // Drift's wind trails need about 1.5s to build; Murmur's spheres fly in over about 2.5s;
 // Paste-Up's prints fly in and its stamp drops in last, at about 2.9s.
 // Ostler's cloned hero letters spring into their stance again over about 1.9s.
-const SETTLE = { mistfold: 2600, mnemo: 2600, linework: 4500, drift: 2600, murmur: 3200, pasteup: 4200, ostler: 2400 };
+const SETTLE = { refract: 1500, mistfold: 2600, mnemo: 2600, linework: 4500, drift: 2600, murmur: 3200, pasteup: 4200, ostler: 2400 };
 
 // Systems whose identity background is a pattern: their small text sits on a label
 const BOXED = ["kind-swarm"];

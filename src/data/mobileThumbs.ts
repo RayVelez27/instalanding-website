@@ -5,6 +5,9 @@
  * screenshot instead.
  */
 const PHONE: ReadonlySet<string> = new Set([
+  "biscuit-ai-answer-fetcher.jpg",
+  "gnatwork-ai-swarm-email-detection.jpg",
+  "latent-ai-merch-drop.jpg",
   "linnet-ai-housekeeping.jpg",
   "ditherform-ai-dither.jpg",
   "peelo-sticker-printer.jpg",

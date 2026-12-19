@@ -112,6 +112,137 @@ export const categories: { slug: PromptCategory; label: string }[] = [
 
 const entries: Omit<PromptEntry, "slug">[] = [
   {
+    title: "Biscuit AI Answer Fetcher Page",
+    category: "web",
+    categoryLabel: "WEB",
+    description: "A grass-green and indigo page for an AI that searches a team's docs, chats and tickets, where a purple car with a dog drives a painted road scooping up each source as a tennis ball before the answer lands",
+    prompt: `Build a landing page for Biscuit, a fictional AI that searches a team's docs, chats and tickets and brings back one answer with every source attached, themed on a dog fetching a ball, as one HTML file. No libraries and no external requests: Nunito (weights to 1000) inlined as a base64 woff2 @font-face, the hero background as an inline WebP plate of a top-down forest road, and the two cars as inline WebP sprite sheets (a purple car with a white dog leaning out of the window, 12 frames; a blue car, 6 frames; each frame 420×300 in one horizontal strip). All other art is inline SVG or canvas 2D.
+
+DESIGN SYSTEM
+Arcade-cartoon, lifted from a top-down driving game: indigo ink #2b2766 (also the panel colour at 93%), grass #abc55a, road #5d5b8f with #e4e3fb lane lines, tennis-ball lime #d6f04a with a cream seam #fffbe6, orange buttons #fdae5e with a solid #c9752a drop edge (6px, pressing pushes the button down 4px), pink #ee6fb4 for paws and underlines. Everything is chunky: 28px card radius, 999px pills, flat offset shadows (0 10px 0 rgba(0,0,0,.2)) instead of blur. Headlines 900 weight, -0.02em, clamp(36px, 5.4vw, 68px); the hero h1 is 1000 weight white with a thick ink stroke (-webkit-text-stroke .17em with paint-order stroke fill) and a hard ink drop shadow. An SVG symbol sprite holds a tennis ball, a paw and a hand-wobbled "edge" path that is drawn as a painted seam at the top of every section in the next section's colour.
+
+STRUCTURE
+1. Nav as a game HUD: an indigo pill with a pink paw, "Biscuit" in lime and four anchor links, a separate orange Start free pill on the right.
+2. Hero, one screen (min 760px, max 1080px): the road plate with a canvas over it, the two-line h1 "Throw it a question. / It fetches the answer." and, docked at the bottom, an indigo card split 5:7: a pitch line plus Start free, and a live demo listing three sample questions as buttons with ball icons. A round pause button sits bottom right.
+3. Sources (ink): "Every sentence shows where it came from". A white card holds a question and an answer paragraph in which three claims are pink-underlined; selecting one highlights it lime and fills a lime side panel with the source title, a meta line (clause, sender, "updated this morning") and the quoted passage on cream.
+4. Permissions (grass): "It only goes where you let it", and an ink card of five places (shared docs, team chat, support tickets, email, call recordings), each a switch whose thumb is a tennis ball that rolls across and turns from grey to colour on a pink track; a live line below reads "Biscuit can search team chat, support tickets, and email." via Intl.ListFormat, or an all-gates-closed message.
+5. Empty-handed (road colour, with lane lines across the section): "Sometimes it comes back with nothing", a white speech bubble that admits it could not find the answer and names the closest page and its author, and the parked purple car with the dog drawn from one sprite frame onto a canvas.
+6. Pricing (ball lime, two huge cream seam arcs at the edges so the section reads as a tennis ball): "Pay for people, not for questions", one ink card of three rows: Pup free, Pack $12 per person per month (orange button), Kennel custom.
+7. FAQ (ink): four details elements whose ball marker rotates 135° when open; the first is open.
+8. CTA: the road plate again as background, an indigo card "Ready to play?" with an email field and Start free. Footer: the brand and the same four links.
+
+THE HERO SCENE
+- Map a 1920×1080 scene frame onto the hero: pick a scale so the road (the painted line y = 576 − 0.0406x) sits at 46% of the hero height (53% at 900px and under), clamp the vertical offset so the plate always covers, and position the img by script with the same numbers the canvas uses. Draw at devicePixelRatio, capped at 2.
+- Idle loop: the purple car drives right to left along its lane, steering toward the next ball, kicking up fading dust puffs; balls bounce on the road and pop "+10" when it passes over them; it wraps and re-scatters balls. Now and then the blue car passes the other way in the far lane.
+- Asking a question turns the loop into a fetch: the card shows the question, "Fetching…" and three greyed source pills; three balls labelled with the source names (Decision doc, Team chat, Ticket 4121) are laid on the road and the car speeds up; each ball it grabs pops its label and lights its pill; on the third a pink WOOF! appears and the answer replaces "Fetching…" with a "Throw another" link that brings the questions back and refocuses the first one.
+
+THINGS THAT BREAK
+- The sprite sheets and road() are measured against the plate: change the background and re-measure the road line or the car drives on the grass. Draw frames with drawImage's source rect (frame × 420) and anchor them at 72% of the frame height so the wheels sit on the road.
+- The answer is triggered by the car, so a paused animation would never answer: when paused (or prefers-reduced-motion) show the answer straight away, and pausing mid-fetch must cancel the run and show the answer.
+- The canvas draws labels in Nunito; inline the font so it is ready before the first frame, or the labels flash in a fallback face.
+- Stop stepping the loop while the hero is off screen (IntersectionObserver), clamp dt to 50ms so a background tab doesn't teleport the car, and call fit() on resize.
+- The claims are inside running prose, so make them role="button" spans with tabindex 0 that handle Enter and Space and report aria-pressed, rather than block buttons that would break the sentence. Click them on their first line box: a wrapped inline element's bounding-box centre can land on a different claim.
+- Below 900px the hero stacks: the scene becomes 600px tall, the h1 stays one size per line (nowrap, clamp 28-64px), and the ask card turns into the top of the next ink panel with only its top corners rounded; the pause button moves up to sit on the scene.
+
+THE FLOOR
+One h1 and a main; data-section on every region; the scene is aria-hidden, the parked-car canvas has role="img" and a label; the demo card is aria-live polite; the pause button reports aria-pressed and swaps its label; the gates are role="switch" with aria-checked and the tally is a status. The form validates, focuses the field on error, sends nothing and uses a company.example placeholder. Breakpoints at 900 and 720px (the nav links hide under 720 and the form stacks), no horizontal scroll at 390px. prefers-reduced-motion starts the hero paused, answers instantly and removes transitions and smooth scrolling.`,
+    preview: "hero",
+    variant: "large",
+    added: "Dec 18, 2026",
+    demo: "/demos/biscuit-ai-answer-fetcher.html",
+    bestFor: ["AI enterprise search and knowledge assistants", "RAG products with cited answers", "internal tools for teams", "playful B2B SaaS launches"],
+    style: ["illustrated", "playful", "canvas-sprites", "indigo", "lime", "game-art"],
+    thumbnail: "/thumbs/biscuit-ai-answer-fetcher.jpg",
+    theme: "dark",
+    credits: [
+      {
+        label: "Fetch Run — InstaLanding GAMES",
+        href: "/games/fetch-run",
+        note: "The hero's forest road, the purple car with the dog and the blue car are art from InstaLanding's own Fetch Run game",
+      },
+    ],
+  },
+  {
+    title: "Gnatwork AI Swarm Email Detection Page",
+    category: "web",
+    categoryLabel: "WEB",
+    description: "A charcoal-and-orange page for an AI that reads mail as a crowd, opened by five labelled agent cursors that type the headline and box the hero, with a live pipeline graphic, a savings calculator and canvas-drawn swarms",
+    prompt: `Build a landing page for Gnatwork, a fictional AI that detects swarm emails (many senders that turn out to be one campaign: it groups them, shows the evidence and a confidence score, and holds them in one thread instead of deleting them), as one HTML file. No libraries and no image files: icons and article art are inline SVG, the three example covers are canvas 2D. Funnel Display for headings, Funnel Sans for text and Geist Mono for labels, from Google Fonts (or inlined as woff2).
+
+DESIGN SYSTEM
+Near-black ink #0b0b0d with raised surfaces #121215 and #1a1a1e, paper #f2f1ec for text (and for one light band), muted #85847f / #a3a29d, hairlines at #f2f1ec29, one orange accent #ff5a1f with a 12% orange glow. Five agent colours used only in the intro and the covers: green #3ddc84, blue #5b8cff, yellow #f5c542, pink #ff5fa2, orange. Display type is tight (about -0.05em) with one or two words in orange. Section eyebrows are mono caps like "[03] HOW IT WORKS" with an orange square and the number in orange. Buttons are 10px-radius rectangles with a dark square arrow chip; the label rolls up to a copy of itself on hover (cubic-bezier(.76,0,.24,1)), and the chip's arrow turns 45°. A faint 22px dot grid sits behind the hero graphic.
+
+STRUCTURE
+1. Nav: logo (an orange rounded square with a 3×3 dot grid whose dots grow toward one corner), five links, a blinking green "EARLY ACCESS" dot and the primary button. Under 810px it collapses to a menu button that grows the bar into a full list.
+2. Hero: a two-part badge (AI SWARM DETECTION | READS MAIL IN GROUPS), the h1 "Spot the email swarm before it fills your inbox." (orange on "email swarm"), a lede, two buttons, then a wide card holding the pipeline graphic and a footer strip with a live log line and three counters.
+3. Ticker of swarm kinds (Executive lures, Bounce storms, Reply-all loops, Subscription floods, Invoice runs) fading at both edges.
+4. The problem, on the light band: headline, three square-bulleted pains, and a dark calculator card: three range sliders (people, hours a week, hourly cost) feeding hours back a year and dollars saved (48 weeks, 60% automated) and "about N full-time people", numbers tweening on change.
+5. Examples: three wide cards, each a canvas cover beside a category, headline, paragraph, three stats and a link: an invoice run (envelopes streaming into one boxed swarm tagged "1 swarm · 118 senders"), a subscription flood (a scrolling bar chart of arriving mail, orange above a dashed "held above this line" cap, one green "real alert" marked inside it), a support pile-on (sixty sender rings wired to one orange template).
+6. How it works: four columns (Read, Group, Judge, Hold) with numbers, cadence labels and a top rule. 7. Integrations: copy beside a 4×4 grid of tool tiles. 8. Detection: six rows (number, icon, name, description, mono signal list, BY MEANING / SENDER / TIMING ...). 9. Why it works: copy and four big-number tiles. 10. Who it's for: six cards with an orange tag, a quote-sized line and a role with its inbox. 11. Pricing: Solo $6, Team $240 (featured, orange border), Enterprise Custom. 12. FAQ, eight rows. 13. Field notes: three articles with SVG covers. 14. Footer: CTA, three link columns, a giant gradient wordmark and a legal line.
+
+THE HERO GRAPHIC
+Three input cards on the left (Inbound mail, Signup forms, Support inbox), three output cards on the right (Hold swarm, Log timeline, Alert team), a central Gnatwork panel with a task line, a progress bar and four step chips. Bezier paths join each card to the panel. Every 2.8s one input and one output light up in orange, their paths get a moving dashed stroke, a dot with a halo travels along the input path then the output path, the bar fills, the panel's task line, the log line ("14:02:15 wording.match similarity=0.94") and a messages counter advance, and the lit output flashes DONE. Under 640px the layout turns vertical: inputs as a row on top, outputs as a row at the bottom, short labels (Mail, Forms, Help) below 480px.
+
+THE INTRO
+On first load (top of the page, no hash, motion allowed) the hero builds itself: five cursors with name tags in the agent colours (Wording, Sender, Timing, Layout, Links) fly in; two switch to a text beam and reveal the h1 and the lede word by word with clip-path behind a coloured caret, three switch to crosshairs and draw a measured box ("365 × 30") over the badge, each button and the graphic, which fade in as each box completes. A fixed "Skip intro" button, Escape, a resize or a 9s timeout ends it instantly.
+
+THINGS THAT BREAK
+- Measure positions with getBoundingClientRect plus scroll offsets, and wait for fonts (or 800ms) before the intro, or the boxes and carets land on the fallback font's metrics.
+- The graphic must re-lay itself out on a ResizeObserver: card positions, path d attributes and the SVG size all depend on the card's width.
+- Only draw a canvas cover while it is on screen, size it by devicePixelRatio (capped at 2), and redraw on resize.
+- The ticker needs clones of its items and a width measured after fonts load, or it jumps when it wraps.
+- FAQ answers should animate grid-template-rows 0fr to 1fr, not height, and the clip must be visibility hidden when closed so links inside aren't tabbable.
+
+THE FLOOR
+One h1 and a main; data-section on every region; FAQ rows and the menu button are keyboard buttons with aria-expanded, Escape closes the menu; sliders carry aria-labels; the canvases have role="img" and a description; the intro layer is aria-hidden and the lede keeps its full text in aria-label while it types. Breakpoints at 1200 and 810px, no horizontal scroll at 390px. prefers-reduced-motion skips the intro, stops the ticker, the dashes and the blinking dots, draws each cover once, jumps the calculator and shows the graphic on one still step.`,
+    preview: "hero",
+    variant: "large",
+    added: "Dec 18, 2026",
+    demo: "/demos/gnatwork-ai-swarm-email-detection.html",
+    bestFor: ["email security and anti-abuse tools", "AI for IT and security teams", "B2B SaaS with an ROI calculator", "AI agent products with a live pipeline demo"],
+    style: ["dark", "orange", "technical", "canvas-art", "intro-animation"],
+    thumbnail: "/thumbs/gnatwork-ai-swarm-email-detection.jpg",
+    theme: "dark",
+  },
+  {
+    title: "Latent AI Merch Drop Page",
+    category: "web",
+    categoryLabel: "WEB",
+    description: "A one-screen blackletter merch drop for a fictional AI streetwear label: ten canvas-painted garments hang side-on from a chrome rail, turn to face you on hover and fly into a detail carousel, over a red ticker band",
+    prompt: `Build a single-screen merch drop page for Latent, a fictional streetwear label that prints AI in-jokes on clothes (Chain of Thought Tee, Overfit Hoodie, No Hallucinations Longsleeve, Usage Limit Tee, AI Varsity Jacket, Agent Zip Hoodie, Blank Prompt Tee with a "Type a prompt" field printed on the chest), as one HTML file. No libraries and no image files: every garment is vector data in the file, painted into canvases at load, and the three fonts are embedded as base64 WOFF2 subsets (UnifrakturMaguntia for the wordmark, Instrument Serif italic for the garment name in the detail view, Inter variable for everything else, all SIL OFL). Animations use the Web Animations API.
+
+DESIGN SYSTEM
+Near-black #0b0b0c under a radial glow (rgb 24,24,26 at 50% 40% fading to the ground), ink #f1efec, mute #8d8a86, one signal red #b3121b. One easing for everything: cubic-bezier(.2,.8,.2,1). Uppercase Inter 500 at 12px with .12em tracking for the corner labels and pills; pills are 34px tall with a 1px 60% ink border and fill with ink on hover. The wordmark is the blackletter "Latent" at 64px (44px under 810px) beside a blocky pixel-L logo in SVG.
+
+STRUCTURE (one 100vh screen, overflow clipped)
+1. Top: About in the left corner, the centred logo and h1, Contact in the right corner, all at a 46px inset (24px under 810px).
+2. The rack: a chrome rail (a five-stop metal gradient with end caps and a drop shadow) with ten garments on wooden hangers, each turned side-on (rotateY -74deg from a pivot at the hook, slightly darkened) in a 900-unit perspective. Hovering one turns it to face you (rotateY 0, full brightness, deeper shadow) while its neighbours slide aside by a fixed gap; a caption with name and price follows it, clamped inside the frame. A "See availability" pill below opens the hovered (or last hovered) garment.
+3. The detail view: clicking flies the garment from its slot on the rail (translate + scale .61 to none, 750ms) into a large centred copy; the logo, rail and corner labels dim to 12% and blur 2px, About fades, Contact is replaced by Close. Under it: a "05 / 10" counter, the name in large Instrument Serif italic, the price, a "See availability" pill and a "← → browse · Esc close" hint (hidden on hover:none devices). Round prev and next buttons sit either side; stepping slides the outgoing garment away blurred and scaled to .94 while the incoming one slides in from the other side, wrapping at both ends. Clicking the backdrop, Close or Escape flies it back to its slot.
+4. A 46px red band along the bottom with LATENT • LIMITED RUN • NO RETRAINING in Inter 600 caps, repeated to cover the width and scrolled at 159px per second; it hides while the detail view is open.
+
+THE GARMENTS
+Each garment sits on a 510x530 grid as a stack of layers (fabric, details, hanger). A layer is an outline path that cuts it out plus tone fills (evenodd paths) on a base colour. The chest print is a list of fill, stroke and cut-out ops; prints with wear are distressed by a few thousand short seeded strokes erased with destination-out. A 256px seeded noise tile at the cloth's own tone adds fabric grain. Composite each layer on a scratch canvas, clip it with destination-in, and draw it onto the garment's canvas, then add the hook and dashed stitching. Rack thumbnails are scaled-down copies of the detail render.
+
+THINGS THAT BREAK
+- Lay the rack out on a fixed design board (1500x1000, switching to 760x1150 when the container is narrower than 6:5) and scale every size by one unit, --u = min(100cqw / W, 100cqh / H), with container queries on the rack: the rail, slots, caption and detail view then keep their geometry at any viewport, and the phone layout is the same scene re-framed rather than re-flowed.
+- Painting ten garments at full resolution stalls the main thread: render them one per task (setTimeout between each), at the detail size times devicePixelRatio capped at 3 and clamped to 400-1590px, and redo it on resize only when that size changes. Cancel a pass that a newer resize superseded.
+- The flight math needs the slot offset in pixels: (index − (N − 1) / 2) × slot × u, read from the live layout, not from constants. Hide the rack copy while the detail copy is out and restore it only after the return flight finishes; ignore clicks while closing.
+- Touch has no hover: on a touch pointer the first tap only turns the garment to face you and the second opens it.
+- Keep the detail layer inert while closed so its buttons are not tabbable, and drop inert when it opens.
+- Lay the ticker out after document.fonts.ready or the repeat width is measured in the fallback font and the loop jumps.
+
+THE FLOOR
+One h1 (the wordmark) inside a main; data-section on brand, rack and ticker; each garment has role="button" and its name as aria-label; prev and next have labels; the detail picture is role="img" labelled with the garment; the ticker list is aria-hidden with a label on the band. Arrow keys move the hover along the rail, Enter opens, arrows browse and Escape closes. No horizontal scroll at 390px. prefers-reduced-motion stops the ticker.`,
+    preview: "gallery",
+    variant: "large",
+    added: "Dec 18, 2026",
+    demo: "/demos/latent-ai-merch-drop.html",
+    bestFor: ["AI merch and apparel drops", "streetwear and limited-run product launches", "single-product-line storefront teasers", "brand pages for AI labs and communities"],
+    style: ["dark", "blackletter", "canvas-art", "single-screen", "carousel", "editorial"],
+    thumbnail: "/thumbs/latent-ai-merch-drop.jpg",
+    theme: "dark",
+  },
+  {
     title: "Paste-Up Travel Journal Page",
     category: "web",
     categoryLabel: "WEB",
