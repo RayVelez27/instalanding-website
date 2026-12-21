@@ -28,6 +28,58 @@ export interface ComponentEntry {
 
 export const components: ComponentEntry[] = [
   {
+    slug: "agent-layer-stack",
+    title: "Agent Layer Stack",
+    description:
+      "An exploded 3D stack of five plates that explains what an AI agent does after the prompt (intent, planning, reasoning, memory, action): a tour lifts each plate in turn with light pulses running between them while its headline rolls in word by word; hover or click a layer to pin it, pause the tour, or switch between dark and light",
+    added: "Dec 19, 2026",
+    kind: "Feature explainer",
+    tech: "Canvas 2D isometric plates on a damped spring · word-by-word text reveal in CSS · auto tour with pause · dark and light themes · Archivo variable font inlined · no libraries",
+    tags: ["component", "explainer", "ai", "agents", "3d", "canvas", "dark", "steps"],
+    credits: ["Archivo variable font by The Archivo Project Authors (Omnibus-Type), SIL Open Font License"],
+    demo: "/component-demos/agent-layer-stack.html",
+    thumbnail: "/component-demos/agent-layer-stack.jpg",
+  },
+  {
+    slug: "vertical-reel-gallery",
+    title: "Vertical Reel Gallery",
+    description:
+      "A vertical reel of seven landscapes painted live by shaders beside a typeset index of their titles: scroll, drag or use the arrow keys and the reel springs to the next picture as it widens and the title turns bold, then click to open it full screen with its caption and prev / next",
+    added: "Dec 19, 2026",
+    kind: "Gallery",
+    tech: "WebGL2 shaders paint every picture (two of them move) into 2D canvases · spring-driven reel with wheel, drag and keys · full-screen viewer · Fragment Mono inlined · no image files, no libraries",
+    tags: ["component", "gallery", "reel", "webgl", "shader", "scroll", "lightbox", "light"],
+    credits: [],
+    demo: "/component-demos/vertical-reel-gallery.html",
+    thumbnail: "/component-demos/vertical-reel-gallery.jpg",
+  },
+  {
+    slug: "painted-bento-gallery",
+    title: "Painted Bento Gallery",
+    description:
+      "A filterable portfolio gallery of fifteen architecture, interior, travel and product pictures, all painted in code: pill filters with a sliding indicator, search, sort and a bento, grid, masonry or list switch; cards tilt toward the cursor under a spotlight and open into a lightbox with arrows and swipe",
+    added: "Dec 19, 2026",
+    kind: "Gallery",
+    tech: "Plain HTML, CSS and JS · every picture painted on canvas in web workers · bento layout with dense grid flow · 3D tilt, spotlight and clip-path reveals · Inter inlined · no image files, no libraries",
+    tags: ["component", "gallery", "portfolio", "bento", "filter", "lightbox", "canvas", "light"],
+    credits: [],
+    demo: "/component-demos/painted-bento-gallery.html",
+    thumbnail: "/component-demos/painted-bento-gallery.jpg",
+  },
+  {
+    slug: "select-page-pagination",
+    title: "Select Page Pagination",
+    description:
+      "A soft grey \"Select page\" control: tap the number and a white strip of page chips springs up above it with an elastic bounce; the arrows slide the strip along while the dark selected chip passes to its neighbour and the digits in the button roll to the new page",
+    added: "Dec 19, 2026",
+    kind: "Pagination",
+    tech: "Canvas 2D on a 1080 artboard · keyframed timelines and a small state machine · elastic easing · pre-blurred layered shadows · digits as vector outlines · no libraries",
+    tags: ["component", "pagination", "select", "chips", "canvas", "elastic", "light", "navigation"],
+    credits: [],
+    demo: "/component-demos/select-page-pagination.html",
+    thumbnail: "/component-demos/select-page-pagination.jpg",
+  },
+  {
     slug: "leather-cardholder",
     title: "Leather Cardholder",
     description:

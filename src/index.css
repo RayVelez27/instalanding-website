@@ -2644,6 +2644,8 @@ html.agent-dark .pmodal-desc-more:focus-visible { outline-color: #e8e6e3; }
 
 /* Prompt column */
 .pmodal-side { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; min-height: 0; }
+/* COMPONENTS: the column is just the list (the actions sit in the toolbar over the preview) */
+.pmodal-side--list { grid-template-rows: minmax(0, 1fr); }
 .pmodal-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pmodal-btn {
   display: inline-flex;

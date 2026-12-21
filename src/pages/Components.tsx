@@ -74,7 +74,9 @@ const ComponentModal = ({ entry, onClose, onGo }: { entry: ComponentEntry; onClo
   const [mode, setMode] = useState<"preview" | "code">("preview");
   const shown = useMemo(() => (code && mode === "code" ? readableSource(code) : null), [code, mode]);
   useEffect(() => setMode("preview"), [entry.slug]);
-  const [details, setDetails] = useState(false);
+  /* The right-hand column, as on PAGES: more components to open, or how this one is built. */
+  const [panel, setPanel] = useState<"more" | "about">("more");
+  useEffect(() => setPanel("more"), [entry.slug]);
   const index = ordered().findIndex((p) => p.slug === entry.slug);
   const prev = index > 0 ? ordered()[index - 1] : null;
   const next = index < ordered().length - 1 ? ordered()[index + 1] : null;
@@ -108,7 +110,7 @@ const ComponentModal = ({ entry, onClose, onGo }: { entry: ComponentEntry; onClo
             </Dialog.Close>
           </header>
 
-          <div className="pmodal-main pmodal-main--wide">
+          <div className="pmodal-main">
             <section className="pmodal-stage-col" aria-label="Component">
               <div className="pmodal-toolbar">
                 <div className="pmodal-views" role="group" aria-label="Show">
@@ -156,13 +158,14 @@ const ComponentModal = ({ entry, onClose, onGo }: { entry: ComponentEntry; onClo
                 </div>
                 <button
                   type="button"
-                  className="pmodal-btn product-details-btn"
-                  aria-expanded={details}
-                  aria-controls="product-details"
-                  onClick={() => setDetails((d) => !d)}
+                  className="pmodal-btn"
+                  aria-pressed={panel === "about"}
+                  aria-controls="component-side"
+                  onClick={() => setPanel((p) => (p === "about" ? "more" : "about"))}
+                  title="How this component is built"
                 >
                   <PanelRight size={13} aria-hidden="true" />
-                  <span className="pmodal-label">{details ? "HIDE DETAILS" : "DETAILS"}</span>
+                  <span className="pmodal-label">DETAILS</span>
                 </button>
               </div>
               {mode === "code" ? (
@@ -180,52 +183,55 @@ const ComponentModal = ({ entry, onClose, onGo }: { entry: ComponentEntry; onClo
               )}
             </section>
 
-            <section id="product-details" className={`pmodal-side product-drawer${details ? " is-open" : ""}`} aria-label="Component details" {...(details ? {} : { inert: "" })}>
-              <button type="button" className="product-drawer-close" onClick={() => setDetails(false)} aria-label="Hide details">
-                <X size={15} aria-hidden="true" />
-              </button>
+            <section id="component-side" className="pmodal-side pmodal-side--list" aria-label={panel === "about" ? "How it's built" : "More components"}>
               <div className="pmodal-body">
-                <div className="pmodal-body-head">
-                  <span>HOW IT'S BUILT</span>
-                </div>
-                <div className="ecom-body">
-                  <p className="ecom-note product-note">
-                    <b>{entry.tech.toUpperCase()}</b>
-                    {NOTE}
-                  </p>
-                  {entry.credits.length > 0 && (
-                    <p className="ecom-note product-note">
-                      <b>CREDITS</b>
-                      {entry.credits.join(" · ")}
-                    </p>
-                  )}
-                  {others.length > 0 && (
-                    <>
-                      <div className="pmodal-body-head">
-                        <span>MORE COMPONENTS</span>
-                        <span>
-                          {others.length} OF {ordered().length}
-                        </span>
-                      </div>
-                      <ul className="pmodal-more">
-                        {others.map((o) => (
-                          <li key={o.slug}>
-                            <button className="pmodal-more-row" onClick={() => onGo(o.slug)}>
-                              <span className="pmodal-more-thumb">
-                                <img src={o.thumbnail} alt="" loading="lazy" decoding="async" />
-                              </span>
-                              <span className="pmodal-more-text">
-                                <span className="pmodal-more-title">{o.title}</span>
-                                <span className="pmodal-more-cat">{o.kind.toUpperCase()}</span>
-                              </span>
-                              <ArrowRight size={12} className="pmodal-more-go" />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                </div>
+                {panel === "about" ? (
+                  <>
+                    <div className="pmodal-body-head">
+                      <span>HOW IT'S BUILT</span>
+                      <button type="button" className="pmodal-body-back" onClick={() => setPanel("more")}>
+                        <ArrowLeft size={10} aria-hidden="true" /> MORE COMPONENTS
+                      </button>
+                    </div>
+                    <div className="ecom-body">
+                      <p className="ecom-note product-note">
+                        <b>{entry.tech.toUpperCase()}</b>
+                        {NOTE}
+                      </p>
+                      {entry.credits.length > 0 && (
+                        <p className="ecom-note product-note">
+                          <b>CREDITS</b>
+                          {entry.credits.join(" · ")}
+                        </p>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="pmodal-body-head">
+                      <span>MORE COMPONENTS</span>
+                      <span>
+                        {others.length} OF {ordered().length}
+                      </span>
+                    </div>
+                    <ul className="pmodal-more">
+                      {others.map((o) => (
+                        <li key={o.slug}>
+                          <button className="pmodal-more-row" onClick={() => onGo(o.slug)}>
+                            <span className="pmodal-more-thumb">
+                              <img src={o.thumbnail} alt="" loading="lazy" decoding="async" />
+                            </span>
+                            <span className="pmodal-more-text">
+                              <span className="pmodal-more-title">{o.title}</span>
+                              <span className="pmodal-more-cat">{o.kind.toUpperCase()}</span>
+                            </span>
+                            <ArrowRight size={12} className="pmodal-more-go" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             </section>
           </div>
